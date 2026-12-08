@@ -109,6 +109,9 @@
         p.partidas++;
         gravar(CHAVE_PLACAR, p);
         gravar(CHAVE, s);
+        contar('comecou');
+        contar(`setor-${s.distrito}`);
+        contar(`idade-${s.idade}`);
         jogo();
       },
     },
@@ -157,8 +160,28 @@
       s.saberes.length > 0 && linha('Você sabe', s.saberes.map((x) => ({ agua: 'achar água', jogos: 'truques dos Diretores', terreno: 'o terreno', rival: `o ponto fraco de ${conteudo.rivalA(s).nome} (${conteudo.rivalA(s).ponto})` }[x] || x)).join(', ')));
   }
 
+  // Contagem anônima; sem o arquivo de contagem (ou bloqueado), o jogo segue igual.
+  const contar = (nome, titulo) => window.contar?.(nome, titulo);
+  // Até onde a pessoa chegou, uma vez por partida: mostra onde se desiste.
+  function marcar(marco) {
+    if (s.flags[`marco_${marco}`]) return;
+    s.flags[`marco_${marco}`] = true;
+    contar(`chegou-${marco}`);
+  }
+
   function agir(fn) {
+    const jaAcabou = !!s.fim;
     fn();
+    // A tela em que a partida acabou em morte.
+    if (!jaAcabou && s.fim && !s.fim.venceu) {
+      const onde = s.cena ? s.cena.split('~')[0] : 'entre-cenas';
+      contar('morreu');
+      contar(`morreu-em-${onde}`, (s.cena && s.vista?.titulo) || onde);
+    }
+    const base = s.cena?.split('~')[0];
+    if (base === 'trem') marcar('cidadela');
+    if (s.naArena) marcar('arena');
+    if (s.dia >= 3) marcar('dia-3');
     if (s.flags.venceu) contarVitoria();
     gravar(CHAVE_VISTOS, s.vistos);
     gravar(CHAVE, s);
@@ -168,6 +191,7 @@
   function contarVitoria() {
     if (s.flags.contada) return;
     s.flags.contada = true;
+    contar('venceu');
     const p = lerPlacar() || { partidas: 1, vitorias: 0 };
     p.vitorias++;
     gravar(CHAVE_PLACAR, p);
