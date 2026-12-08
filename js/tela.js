@@ -1,0 +1,229 @@
+// Interface: desenha o estado do motor. Todo texto entra por textContent (o nome é digitado pelo jogador).
+(function () {
+  'use strict';
+  const conteudo = window.ConteudoTributo;
+  const motor = window.Motor.criarMotor(conteudo);
+  const tela = document.getElementById('tela');
+  const CHAVE = 'ultimocanhao.partida';
+  const CHAVE_PLACAR = 'ultimocanhao.placar';
+  // O que já apareceu para esta pessoa, neste navegador.
+  const CHAVE_VISTOS = 'ultimocanhao.vistos';
+  let s = null;
+
+  const ler = (chave) => { try { return JSON.parse(localStorage.getItem(chave)); } catch { return null; } };
+  const gravar = (chave, valor) => { try { localStorage.setItem(chave, JSON.stringify(valor)); } catch { /* sem armazenamento: joga sem salvar */ } };
+  const apagar = () => { try { localStorage.removeItem(CHAVE); } catch { /* idem */ } };
+
+  // O que está salvo no navegador pode estar velho, incompleto ou mexido: só vale o que tem o formato certo.
+  const objeto = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  const lerPlacar = () => { const p = ler(CHAVE_PLACAR); return objeto(p) && Number.isFinite(p.partidas) && Number.isFinite(p.vitorias) ? p : null; };
+  const lerVistos = () => { const v = ler(CHAVE_VISTOS); return objeto(v) ? v : {}; };
+  function lerPartida() {
+    const p = ler(CHAVE);
+    const inteira = objeto(p) && p.versao === 7 && typeof p.nome === 'string'
+      && [p.attrs, p.flags, p.vistos, p.vk].every(objeto)
+      && [p.fila, p.itens, p.saberes, p.diario, p.avisos].every(Array.isArray)
+      && !!conteudo.DISTRITOS[p.distrito]
+      && (objeto(p.fim) || !!conteudo.cenas[p.cena]);
+    return inteira ? p : null;
+  }
+
+  function el(tag, attrs = {}, ...filhos) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+    }
+    n.append(...filhos.filter((f) => f != null && f !== false));
+    return n;
+  }
+
+  function mostrar(...nos) {
+    tela.replaceChildren(...nos);
+    window.scrollTo(0, 0);
+  }
+
+  function inicio() {
+    const salva = lerPartida();
+    const placar = lerPlacar();
+    mostrar(el('section', { class: 'cartao' },
+      el('div', { class: 'rotulo' }, '61ª edição'),
+      el('h1', {}, 'Último', el('span', {}, 'Canhão')),
+      el('p', {}, 'Vinte e quatro entram na arena. Um sai. Cada escolha antes do gongo muda a sua chance, e uma só escolha errada lá dentro pode encerrar tudo.'),
+      el('div', { class: 'papeis' },
+        el('button', { type: 'button', class: 'principal', onclick: () => (placar ? criacao() : apresentacao()) },
+          el('strong', {}, 'Entrar na Chamada'), el('small', {}, 'Sobreviva à arena'))),
+      el('div', { class: 'linha' }, el('button', { type: 'button', onclick: apresentacao }, 'Como funciona')),
+      salva && el('div', { class: 'linha' },
+        el('button', { type: 'button', onclick: () => { s = salva; jogo(); } }, salva.fim ? `Ver o desfecho de ${salva.nome}` : `Continuar com ${salva.nome}`)),
+      placar && el('p', { class: 'rotulo' }, `${placar.partidas} partidas · ${placar.vitorias} vitórias`)));
+  }
+
+  const APRESENTACAO = [
+    ['A Chamada', 'Todo ano a Cidadela sorteia um menino e uma menina em cada um dos doze setores. Quem sai no sorteio, ou se oferece no lugar de alguém, vira competidor.'],
+    ['A arena', 'Os 24 competidores são soltos num lugar vigiado por câmeras, e só um sai vivo. Cada tiro de canhão é uma morte.'],
+    ['Antes dela', 'Há treino, avaliação e entrevista. Quem já venceu os Jogos orienta você. O que você aprende ali vale lá dentro.'],
+    ['Patrocinadores', 'Gente rica que assiste. Se gostar de você, manda remédio, água e comida na arena. Escolha um jeito de se mostrar e mantenha: quem muda a cada hora perde apoio.'],
+    ['Apostas', 'Em "1 em 12", quanto menor o segundo número, melhor a sua chance.'],
+    ['As escolhas', 'A frase sob cada opção diz o que se pretende, não o que é seguro. Na arena, um erro pode matar.'],
+    ['Quem é quem', 'Os Diretores comandam a arena. Os Guardiões vigiam os setores. Os favoritos são os rivais mais fortes, quase sempre treinados desde cedo.'],
+  ];
+
+  function apresentacao() {
+    mostrar(el('section', { class: 'cartao' },
+      el('h2', {}, 'Como funciona'),
+      ...APRESENTACAO.map(([titulo, texto]) => el('p', {}, el('strong', {}, `${titulo}. `), texto)),
+      el('div', { class: 'linha' },
+        el('button', { type: 'button', class: 'principal', onclick: criacao }, 'Criar competidor'),
+        el('button', { type: 'button', onclick: inicio }, 'Voltar'))));
+  }
+
+  function criacao() {
+    const nome = el('input', { required: true, maxlength: 24, placeholder: 'Nome do competidor', oninput: (e) => e.target.setCustomValidity('') });
+    const distrito = el('select', {}, el('option', { value: 0 }, 'Sortear o setor'),
+      ...conteudo.DISTRITOS.slice(1).map((d, i) => el('option', { value: i + 1 }, `Setor ${i + 1} · ${d.oficio}`)));
+    const sexo = el('select', { required: true }, el('option', { value: '', disabled: true, selected: true }, 'Escolha o sexo'), el('option', { value: 'f' }, 'Feminino'), el('option', { value: 'm' }, 'Masculino'));
+    const porte = el('select', {}, el('option', { value: '' }, 'Sortear o porte'), ...Object.entries(conteudo.PORTES).map(([k, p]) => el('option', { value: k }, p.rotulo)));
+    const idade = el('select', {}, el('option', { value: 0 }, 'Sortear a idade'), ...[12, 13, 14, 15, 16, 17, 18].map((n) => el('option', { value: n }, `${n} anos`)));
+    const form = el('form', {
+      onsubmit: (e) => {
+        e.preventDefault();
+        if (!nome.value.trim()) {
+          nome.setCustomValidity('Escreva um nome.');
+          nome.reportValidity();
+          return;
+        }
+        // O que ficou em "Sortear" é decidido aqui.
+        const [seed, a, c, d] = crypto.getRandomValues(new Uint32Array(4));
+        s = motor.novo({
+          nome: nome.value.trim(),
+          distrito: Number(distrito.value) || 1 + (a % 12),
+          sexo: sexo.value,
+          idade: Number(idade.value) || 12 + (c % 7),
+          porte: porte.value || Object.keys(conteudo.PORTES)[d % 3],
+          seed,
+          vistos: lerVistos(),
+        });
+        gravar(CHAVE_VISTOS, s.vistos);
+        const p = lerPlacar() || { partidas: 0, vitorias: 0 };
+        p.partidas++;
+        gravar(CHAVE_PLACAR, p);
+        gravar(CHAVE, s);
+        jogo();
+      },
+    },
+    el('label', {}, 'Nome', nome),
+    el('label', {}, 'Setor (muda suas habilidades e a atenção dos patrocinadores)', distrito),
+    el('label', {}, 'Sexo', sexo),
+    el('label', {}, 'Idade', idade),
+    el('label', {}, 'Porte', porte),
+    el('div', { class: 'linha' },
+      el('button', { type: 'submit', class: 'principal' }, 'Ir para a Chamada'),
+      el('button', { type: 'button', onclick: inicio }, 'Voltar')));
+    mostrar(el('section', { class: 'cartao' }, el('h2', {}, 'Quem é você?'), form));
+    nome.focus();
+  }
+
+  function barra(rotulo, valor, max = 100, alerta = true) {
+    return el('div', { class: 'barra' + (alerta && valor / max <= 0.35 ? ' baixo' : '') },
+      el('div', {}, el('span', {}, rotulo), el('span', {}, String(valor))),
+      el('div', { class: 'trilho' }, el('i', { style: `width:${(valor / max) * 100}%` })));
+  }
+
+  function painel() {
+    const c = motor.cotacao(s);
+    const linha = (k, v) => el('p', {}, `${k}: `, el('span', {}, v));
+    const attrs = [['forca', 'Força'], ['agilidade', 'Agilidade'], ['sobrevivencia', 'Sobrevivência'], ['furtividade', 'Furtividade'], ['carisma', 'Carisma']];
+    return el('aside', { class: 'cartao painel' },
+      el('h3', {}, s.nome),
+      el('p', {}, `Setor ${s.distrito} · ${s.idade} anos · ${s.sexo === 'f' ? 'feminino' : 'masculino'} · porte ${{ pequeno: 'pequeno', medio: 'médio', grande: 'grande' }[s.porte]}`),
+      el('p', { class: 'distrito' }, `${conteudo.DISTRITOS[s.distrito].oficio[0].toUpperCase()}${conteudo.DISTRITOS[s.distrito].oficio.slice(1)}. ${conteudo.DISTRITOS[s.distrito].vida}`),
+      linha('Ponto forte', conteudo.DISTRITOS[s.distrito].forte),
+      s.cena && !s.cena.startsWith('pre_') && !['colheita', 'despedida'].includes(s.cena) && linha('Mentoria', conteudo.mentor(s).nome),
+      s.naArena && linha('Arena', conteudo.arena(s).nome),
+      s.flags.tour && linha('A Cidadela', s.flags.tour.vigia >= 4 ? 'perdeu a paciência' : s.flags.tour.vigia >= 2 ? 'está de olho' : s.flags.desafiou ? 'ainda não esqueceu' : 'está satisfeita'),
+      s.flags.tour && linha('Os setores', s.flags.tour.faisca >= 5 ? 'repetem os seus gestos' : s.flags.tour.faisca >= 3 ? 'começam a prestar atenção' : 'só assistem'),
+      s.flags.voluntario && el('p', {}, el('span', {}, 'Voluntariado na Chamada')),
+      !s.flags.tour && el('div', { class: 'cotacao' }, 'Chance nas apostas', el('b', {}, c === 0 ? 'nenhuma' : c >= 0.5 ? (s.sexo === 'f' ? 'favorita' : 'favorito') : `1 em ${Math.max(2, Math.round(1 / c))}`), `${s.vivos} competidores vivos`),
+      !s.flags.tour && barra('Saúde', s.saude),
+      !s.flags.tour && s.dia > 0 && barra('Água', s.agua),
+      !s.flags.tour && s.dia > 0 && barra('Comida', s.comida),
+      barra('Patrocínio', s.patrocinio, 100, false),
+      ...attrs.map(([k, r]) => barra(r, s.attrs[k], 10, false)),
+      s.nota && linha('Nota', String(s.nota)),
+      s.aliado && linha('Aliança', `${conteudo.ALIADOS[s.aliado.id].nome(s)}, ${conteudo.confianca(s)}${s.flags.aliadoFerido ? ' (com ferimento)' : ''}`),
+      s.aliado && linha('Em dupla', { agua: 'acha água todo dia', cura: 'trata os seus ferimentos', luta: 'ajuda muito no combate', vigia: 'garante o seu descanso' }[conteudo.especialidade(s)]),
+      s.itens.length > 0 && linha('Itens', s.itens.join(', ')),
+      s.saberes.length > 0 && linha('Você sabe', s.saberes.map((x) => ({ agua: 'achar água', jogos: 'truques dos Diretores', terreno: 'o terreno', rival: `o ponto fraco de ${conteudo.rivalA(s).nome} (${conteudo.rivalA(s).ponto})` }[x] || x)).join(', ')));
+  }
+
+  function agir(fn) {
+    fn();
+    if (s.flags.venceu) contarVitoria();
+    gravar(CHAVE_VISTOS, s.vistos);
+    gravar(CHAVE, s);
+    jogo();
+  }
+
+  function contarVitoria() {
+    if (s.flags.contada) return;
+    s.flags.contada = true;
+    const p = lerPlacar() || { partidas: 1, vitorias: 0 };
+    p.vitorias++;
+    gravar(CHAVE_PLACAR, p);
+  }
+
+  function jogo() {
+    if (!s.cena) return desfecho();
+    const decidido = s.resultado !== null;
+    const v = decidido ? s.vista : motor.cenaAtual(s);
+    const cartao = el('section', { class: 'cartao' },
+      !decidido && s.avisos.length > 0 && el('div', { class: 'aviso' }, ...s.avisos.map((a) => el('div', {}, a))),
+      el('div', { class: 'resumo' }, s.flags.tour ? `A Cidadela ${s.flags.tour.vigia >= 4 ? 'perdeu a paciência' : s.flags.tour.vigia >= 2 ? 'está de olho' : s.flags.desafiou ? 'ainda não esqueceu' : 'está satisfeita'}` : `Saúde ${s.saude} · Patrocínio ${s.patrocinio}${s.dia > 0 ? ` · Água ${s.agua} · Comida ${s.comida}` : ''} · ${s.vivos} vivos${s.aliado ? ` · ${conteudo.ALIADOS[s.aliado.id].nome(s)} ${conteudo.confianca(s)}${s.flags.aliadoFerido ? ' (com ferimento)' : ''}` : ''}`),
+      el('div', { class: 'rotulo' }, v.fase),
+      el('h2', {}, v.titulo),
+      el('p', {}, v.texto));
+    if (decidido) {
+      const seguir = el('button', { type: 'button', class: 'principal', onclick: () => agir(() => motor.continuar(s)) }, s.fim ? 'Ver o desfecho' : 'Continuar');
+      cartao.append(el('div', { class: 'resultado', role: 'status' }, el('p', {}, s.resultado)), el('div', { class: 'linha' }, seguir));
+    } else {
+      cartao.append(el('div', { class: 'opcoes' }, ...v.opcoes.map((o, n) => el('button', { type: 'button', onclick: () => agir(() => motor.escolher(s, o.i)) },
+        el('kbd', {}, String(n + 1)), el('span', {}, o.rotulo, el('small', {}, o.detalhe))))));
+    }
+    mostrar(el('div', { class: 'jogo' }, painel(), cartao));
+    if (decidido) cartao.querySelector('button').focus();
+  }
+
+  function desfecho() {
+    const venceu = s.fim.venceu;
+    if (!s.fim.contado) {
+      s.fim.contado = true;
+      if (venceu) contarVitoria();
+      apagar();
+    }
+    mostrar(el('section', { class: 'cartao' },
+      s.avisos.length > 0 && el('div', { class: 'aviso' }, ...s.avisos.map((a) => el('div', {}, a))),
+      el('div', { class: 'rotulo' }, venceu ? (s.sexo === 'f' ? 'Vitoriosa' : 'Vitorioso') : `Fim de jogo · ${s.dia ? `dia ${s.dia}` : 'antes do primeiro dia'}`),
+      el('h2', {}, venceu ? `${s.nome} venceu a 61ª edição` : `O canhão soou para ${s.nome}`),
+      el('p', {}, s.fim.causa),
+      s.flags.objetivo && el('p', {}, `Você entrou querendo ${{ voltar: 'voltar para casa a qualquer custo', proteger: 'não deixar ninguém morrer só', recado: 'que a Cidadela lembrasse do seu rosto' }[s.flags.objetivo]}.`),
+      !venceu && el('p', {}, `Restavam ${s.vivos} competidores. Patrocínio: ${s.patrocinio}.`),
+      el('div', { class: 'rotulo' }, 'O que pesou'),
+      el('ul', { class: 'diario' }, ...s.diario.map((d) => el('li', { class: d.bom ? 'bom' : '' }, d.texto))),
+      el('div', { class: 'linha' },
+        el('button', { type: 'button', class: 'principal', onclick: criacao }, 'Novo competidor'),
+        el('button', { type: 'button', onclick: inicio }, 'Início'))));
+  }
+
+  // O segundo toque de um clique duplo não pode escolher nem pular um texto sem a pessoa ler.
+  tela.addEventListener('click', (e) => { if (e.detail > 1) e.stopPropagation(); }, true);
+
+  // Teclas 1 a 5 escolhem a opção correspondente.
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, select') || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const botoes = tela.querySelectorAll('.opcoes button');
+    botoes[Number(e.key) - 1]?.click();
+  });
+
+  inicio();
+})();

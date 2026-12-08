@@ -1,0 +1,6 @@
+# Só o jogo é publicado: tudo fica de fora, menos o que está liberado abaixo.
+/*
+!/.gitignore
+!/index.html
+!/estilo.css
+!/js/

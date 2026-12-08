@@ -1,0 +1,87 @@
+:root {
+  --carvao: #171412;
+  --painel: #221d1a;
+  --borda: #433a33;
+  --brasa: #e4571e;
+  --creme: #f2e9dc;
+  --ouro: #f2b33d;
+  --fraco: #b3a596;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 50% -10%, #4a2314 0%, var(--carvao) 55%) fixed;
+  color: var(--creme);
+  font: 17px/1.55 Georgia, 'Times New Roman', serif;
+}
+main { flex: 1; width: min(1000px, 100% - 32px); margin: 28px auto; }
+footer { padding: 14px; text-align: center; font-size: 12px; color: var(--fraco); }
+h1, h2, h3, .rotulo, button, label, select, input { font-family: 'Segoe UI', system-ui, sans-serif; }
+h1 { font-size: clamp(40px, 9vw, 76px); line-height: 0.95; margin: 0 0 12px; text-transform: uppercase; letter-spacing: -1px; }
+h1 span { color: var(--brasa); display: block; }
+h2 { font-size: 28px; line-height: 1.15; margin: 4px 0 14px; }
+.rotulo { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--ouro); }
+/* min-width e a quebra de palavra impedem que um nome comprido alargue a tela do celular. */
+.cartao { min-width: 0; overflow-wrap: anywhere; background: var(--painel); border: 1px solid var(--borda); padding: 24px; box-shadow: 6px 6px 0 #0006; }
+button {
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--creme);
+  background: transparent;
+  border: 1px solid var(--borda);
+  padding: 12px 18px;
+}
+button:focus-visible { border-color: var(--brasa); background: #e4571e1f; }
+/* Só com mouse: no toque, o destaque ficava preso no botão da mesma posição na tela seguinte. */
+@media (hover: hover) { button:hover:not(:disabled) { border-color: var(--brasa); background: #e4571e1f; } }
+button:disabled { opacity: 0.45; cursor: default; }
+button.principal { background: var(--brasa); border-color: var(--brasa); color: #fff; font-weight: 700; }
+button.principal:focus-visible { background: #f06a30; }
+@media (hover: hover) { button.principal:hover:not(:disabled) { background: #f06a30; } }
+.papeis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 24px 0 14px; }
+.papeis button { text-align: left; min-height: 110px; }
+.papeis strong { display: block; font-size: 20px; }
+.papeis small { color: inherit; opacity: 0.85; }
+.linha { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+/* minmax(0, 1fr): a opção mais comprida de uma lista não pode decidir a largura da tela. */
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 440px; }
+label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 14px; color: var(--fraco); }
+input, select { width: 100%; min-width: 0; font-size: 16px; padding: 10px; background: var(--carvao); color: var(--creme); border: 1px solid var(--borda); }
+/* No iPhone a lista nativa vem branca, com a nossa letra clara: desenhamos a caixa e a seta. */
+select {
+  -webkit-appearance: none; appearance: none; border-radius: 0; padding-right: 34px; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--creme) 50%), linear-gradient(135deg, var(--creme) 50%, transparent 50%);
+  background-position: right 18px center, right 12px center;
+  background-size: 6px 6px; background-repeat: no-repeat;
+}
+.jogo { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
+.painel { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 14px; padding: 18px; }
+.painel h3 { margin: 0; font-size: 19px; }
+.barra { margin: 10px 0; }
+.barra div:first-child { display: flex; justify-content: space-between; color: var(--fraco); }
+.trilho { height: 7px; background: #0007; }
+.trilho i { display: block; height: 100%; background: var(--ouro); transition: width 0.4s; }
+.baixo .trilho i { background: #e0322a; }
+.cotacao { border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); padding: 10px 0; margin: 12px 0; }
+.cotacao b { display: block; font-size: 24px; color: var(--ouro); }
+.painel p { margin: 6px 0; color: var(--fraco); }
+.painel p span { color: var(--creme); }
+.resumo { display: none; }
+.opcoes { display: grid; gap: 10px; margin-top: 20px; }
+.opcoes button { text-align: left; display: flex; gap: 12px; }
+.opcoes kbd { color: var(--brasa); font-weight: 700; }
+.opcoes small { display: block; color: var(--fraco); }
+.aviso { border-left: 3px solid var(--ouro); padding: 6px 12px; margin: 0 0 14px; background: #f2b33d14; }
+.resultado { border-left: 3px solid var(--brasa); padding: 4px 14px; margin-top: 18px; }
+.diario { padding-left: 0; list-style: none; }
+.diario li::before { content: '✕ '; color: #e0322a; }
+.diario li.bom::before { content: '✓ '; color: var(--ouro); }
+@media (max-width: 720px) {
+  .jogo { grid-template-columns: minmax(0, 1fr); }
+  .painel { order: 2; }
+  .resumo { display: block; font: 12px 'Segoe UI', system-ui, sans-serif; color: var(--fraco); margin-bottom: 10px; }
+  .cartao { padding: 18px; }
+}
