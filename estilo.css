@@ -85,3 +85,7 @@ select {
   .resumo { display: block; font: 12px 'Segoe UI', system-ui, sans-serif; color: var(--fraco); margin-bottom: 10px; }
   .cartao { padding: 18px; }
 }
+
+.idiomas { display: flex; justify-content: flex-end; gap: .4rem; margin-bottom: .6rem; }
+.idiomas button { padding: .2rem .6rem; font-size: .8rem; }
+.idiomas button[aria-pressed="true"] { border-color: currentColor; font-weight: 700; }

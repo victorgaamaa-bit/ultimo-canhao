@@ -9,6 +9,7 @@
   // O que já apareceu para esta pessoa, neste navegador.
   const CHAVE_VISTOS = 'ultimocanhao.vistos';
   let s = null;
+  const T = window.Idioma.traduzir;
 
   const ler = (chave) => { try { return JSON.parse(localStorage.getItem(chave)); } catch { return null; } };
   const gravar = (chave, valor) => { try { localStorage.setItem(chave, JSON.stringify(valor)); } catch { /* sem armazenamento: joga sem salvar */ } };
@@ -34,13 +35,23 @@
       if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
       else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
     }
-    n.append(...filhos.filter((f) => f != null && f !== false));
+    if (n.hasAttribute('placeholder')) n.setAttribute('placeholder', T(n.getAttribute('placeholder')));
+    n.append(...filhos.filter((f) => f != null && f !== false).map((f) => (typeof f === 'string' ? T(f) : f)));
     return n;
   }
 
   function mostrar(...nos) {
-    tela.replaceChildren(...nos);
+    tela.replaceChildren(seletor(), ...nos);
     window.scrollTo(0, 0);
+  }
+
+  // A troca de idioma recarrega a página; a partida está salva e continua de onde parou.
+  function seletor() {
+    const caixa = el('div', { class: 'idiomas' });
+    for (const [codigo, rotulo] of Object.entries(window.Idioma.disponiveis)) {
+      caixa.append(el('button', { type: 'button', 'aria-pressed': String(codigo === window.Idioma.atual), onclick: () => window.Idioma.escolher(codigo) }, rotulo));
+    }
+    return caixa;
   }
 
   function inicio() {
@@ -72,7 +83,7 @@
   function apresentacao() {
     mostrar(el('section', { class: 'cartao' },
       el('h2', {}, 'Como funciona'),
-      ...APRESENTACAO.map(([titulo, texto]) => el('p', {}, el('strong', {}, `${titulo}. `), texto)),
+      ...APRESENTACAO.map(([titulo, texto]) => el('p', {}, el('strong', {}, `${T(titulo)}. `), texto)),
       el('div', { class: 'linha' },
         el('button', { type: 'button', class: 'principal', onclick: criacao }, 'Criar competidor'),
         el('button', { type: 'button', onclick: inicio }, 'Voltar'))));
@@ -89,7 +100,7 @@
       onsubmit: (e) => {
         e.preventDefault();
         if (!nome.value.trim()) {
-          nome.setCustomValidity('Escreva um nome.');
+          nome.setCustomValidity(T('Escreva um nome.'));
           nome.reportValidity();
           return;
         }
@@ -133,14 +144,16 @@
       el('div', { class: 'trilho' }, el('i', { style: `width:${(valor / max) * 100}%` })));
   }
 
+  const maiuscula = (x) => x[0].toUpperCase() + x.slice(1);
+
   function painel() {
     const c = motor.cotacao(s);
-    const linha = (k, v) => el('p', {}, `${k}: `, el('span', {}, v));
+    const linha = (k, v) => el('p', {}, `${T(k)}: `, el('span', {}, v));
     const attrs = [['forca', 'Força'], ['agilidade', 'Agilidade'], ['sobrevivencia', 'Sobrevivência'], ['furtividade', 'Furtividade'], ['carisma', 'Carisma']];
     return el('aside', { class: 'cartao painel' },
       el('h3', {}, s.nome),
-      el('p', {}, `Setor ${s.distrito} · ${s.idade} anos · ${s.sexo === 'f' ? 'feminino' : 'masculino'} · porte ${{ pequeno: 'pequeno', medio: 'médio', grande: 'grande' }[s.porte]}`),
-      el('p', { class: 'distrito' }, `${conteudo.DISTRITOS[s.distrito].oficio[0].toUpperCase()}${conteudo.DISTRITOS[s.distrito].oficio.slice(1)}. ${conteudo.DISTRITOS[s.distrito].vida}`),
+      el('p', {}, [`Setor ${s.distrito}`, `${s.idade} anos`, s.sexo === 'f' ? 'feminino' : 'masculino', `porte ${{ pequeno: 'pequeno', medio: 'médio', grande: 'grande' }[s.porte]}`].map(T).join(' · ')),
+      el('p', { class: 'distrito' }, `${maiuscula(T(conteudo.DISTRITOS[s.distrito].oficio))}. ${T(conteudo.DISTRITOS[s.distrito].vida)}`),
       linha('Ponto forte', conteudo.DISTRITOS[s.distrito].forte),
       s.cena && !s.cena.startsWith('pre_') && !['colheita', 'despedida'].includes(s.cena) && linha('Mentoria', conteudo.mentor(s).nome),
       s.naArena && linha('Arena', conteudo.arena(s).nome),
@@ -154,10 +167,10 @@
       barra('Patrocínio', s.patrocinio, 100, false),
       ...attrs.map(([k, r]) => barra(r, s.attrs[k], 10, false)),
       s.nota && linha('Nota', String(s.nota)),
-      s.aliado && linha('Aliança', `${conteudo.ALIADOS[s.aliado.id].nome(s)}, ${conteudo.confianca(s)}${s.flags.aliadoFerido ? ' (com ferimento)' : ''}`),
+      s.aliado && linha('Aliança', `${conteudo.ALIADOS[s.aliado.id].nome(s)}, ${T(conteudo.confianca(s))}${s.flags.aliadoFerido ? T(' (com ferimento)') : ''}`),
       s.aliado && linha('Em dupla', { agua: 'acha água todo dia', cura: 'trata os seus ferimentos', luta: 'ajuda muito no combate', vigia: 'garante o seu descanso' }[conteudo.especialidade(s)]),
-      s.itens.length > 0 && linha('Itens', s.itens.join(', ')),
-      s.saberes.length > 0 && linha('Você sabe', s.saberes.map((x) => ({ agua: 'achar água', jogos: 'truques dos Diretores', terreno: 'o terreno', rival: `o ponto fraco de ${conteudo.rivalA(s).nome} (${conteudo.rivalA(s).ponto})` }[x] || x)).join(', ')));
+      s.itens.length > 0 && linha('Itens', s.itens.map(T).join(', ')),
+      s.saberes.length > 0 && linha('Você sabe', s.saberes.map((x) => ({ agua: 'achar água', jogos: 'truques dos Diretores', terreno: 'o terreno', rival: `o ponto fraco de ${conteudo.rivalA(s).nome} (${conteudo.rivalA(s).ponto})` }[x] || x)).map(T).join(', ')));
   }
 
   // Contagem anônima; sem o arquivo de contagem (ou bloqueado), o jogo segue igual.
@@ -197,13 +210,21 @@
     gravar(CHAVE_PLACAR, p);
   }
 
+  function resumo() {
+    const tour = s.flags.tour;
+    if (tour) return `A Cidadela ${tour.vigia >= 4 ? 'perdeu a paciência' : tour.vigia >= 2 ? 'está de olho' : s.flags.desafiou ? 'ainda não esqueceu' : 'está satisfeita'}`;
+    const partes = [`Saúde ${s.saude}`, `Patrocínio ${s.patrocinio}`, s.dia > 0 && `Água ${s.agua}`, s.dia > 0 && `Comida ${s.comida}`, `${s.vivos} vivos`].filter(Boolean).map(T);
+    if (s.aliado) partes.push(`${conteudo.ALIADOS[s.aliado.id].nome(s)} ${T(conteudo.confianca(s))}${s.flags.aliadoFerido ? T(' (com ferimento)') : ''}`);
+    return partes.join(' · ');
+  }
+
   function jogo() {
     if (!s.cena) return desfecho();
     const decidido = s.resultado !== null;
     const v = decidido ? s.vista : motor.cenaAtual(s);
     const cartao = el('section', { class: 'cartao' },
       !decidido && s.avisos.length > 0 && el('div', { class: 'aviso' }, ...s.avisos.map((a) => el('div', {}, a))),
-      el('div', { class: 'resumo' }, s.flags.tour ? `A Cidadela ${s.flags.tour.vigia >= 4 ? 'perdeu a paciência' : s.flags.tour.vigia >= 2 ? 'está de olho' : s.flags.desafiou ? 'ainda não esqueceu' : 'está satisfeita'}` : `Saúde ${s.saude} · Patrocínio ${s.patrocinio}${s.dia > 0 ? ` · Água ${s.agua} · Comida ${s.comida}` : ''} · ${s.vivos} vivos${s.aliado ? ` · ${conteudo.ALIADOS[s.aliado.id].nome(s)} ${conteudo.confianca(s)}${s.flags.aliadoFerido ? ' (com ferimento)' : ''}` : ''}`),
+      el('div', { class: 'resumo' }, resumo()),
       el('div', { class: 'rotulo' }, v.fase),
       el('h2', {}, v.titulo),
       el('p', {}, v.texto));

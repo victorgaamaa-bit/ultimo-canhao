@@ -21,6 +21,9 @@
   // Se o jogador for do mesmo distrito de um rival ou aliado, o personagem muda de distrito.
   const dist = (s, padrao, reserva) => (s.distrito === padrao ? reserva : padrao);
 
+  // Um setor diferente a cada partida (nunca o seu), para o mesmo encontro não ter sempre o mesmo rosto.
+  const outro = (s, k) => { const n = 1 + ((s.semente >>> k) % 11); return n >= s.distrito ? n + 1 : n; };
+
   const noNode = typeof module !== 'undefined';
   const HISTORIAS = noNode ? require('./distritos.js') : raiz.Historias;
   if (noNode) require('./distritos-mais-1.js');
@@ -647,7 +650,7 @@
     confronto: {
       fase: faseArena,
       titulo: 'Cara a cara',
-      texto: (s) => `Numa curva da trilha, um garoto do Setor ${dist(s, 3, 6)} com um facão. Ele leva um susto tão grande quanto o seu, e ergue a lâmina.`,
+      texto: (s) => `Numa curva da trilha, um garoto do Setor ${outro(s, 3)} com um facão. Ele leva um susto tão grande quanto o seu, e ergue a lâmina.`,
       opcoes: [
         { r: 'Lutar', d: 'Força. Uma faca ajuda', f: (f) => { if (f.teste('forca', 7, f.tem('lança') ? 0.25 : f.tem('faca') ? 0.1 : -0.1)) { f.baixa(); f.item('mochila'); f.comida(25); f.pat(10); f.s.flags.matou = true; return 'É curto e feio. O canhão soa, e não é o seu.'; } f.ferir(45, 'O facão foi mais rápido.'); return 'O facão abre o seu braço antes que você consiga recuar.'; } },
         { r: 'Fugir pelo caminho mais fechado', d: 'Agilidade', f: (f) => { if (f.teste('agilidade', 5)) return 'Você some na primeira curva. Ele nem tenta seguir.'; f.ferir(28, 'O golpe pegou pelas costas.'); return 'A lâmina alcança suas costas na primeira passada.'; } },
@@ -693,6 +696,37 @@
         { r: 'Entrar na briga', d: 'Força', f: (f) => { if (f.teste('forca', 7, f.tem('lança') ? 0.2 : 0)) { f.pat(18); f.baixa(); f.marcar('Salvou uma criança diante das câmeras', true); return 'O grandão não esperava ninguém. A criança foge sem olhar para trás, e o canhão que soa é o dele.'; } f.ferir(42, 'Morreu defendendo um estranho.'); return 'Um soco te joga na rocha. A criança aproveita e foge.'; } },
         { r: 'Distrair o grandão de longe', d: 'Furtividade', f: (f) => { if (f.teste('furtividade', 6)) { f.pat(10); return 'Uma pedra do outro lado, ele vira, a criança some.'; } f.ferir(25, 'A distração deu certo demais.'); return 'Ele descobre de onde veio a pedra.'; } },
         { r: 'Seguir andando', d: 'Não é problema seu', f: (f) => { f.baixa(); f.pat(-8); if (f.s.flags.objetivo === 'proteger') f.attr('carisma', -1); return 'O canhão soa às suas costas.'; } },
+      ],
+    },
+
+    ponte: {
+      fase: faseArena,
+      titulo: 'Passagem estreita',
+      texto: (s) => `Um tronco é o único jeito de atravessar o barranco. Do outro lado, uma competidora do Setor ${outro(s, 5)} espera com uma lança curta.`,
+      opcoes: [
+        { r: 'Avançar antes que ela firme os pés', d: 'Força', f: (f) => { if (f.teste('forca', 6, f.tem('lança') ? 0.2 : 0)) { f.baixa(); f.pat(12); f.s.flags.matou = true; return 'Ela perde o equilíbrio antes do golpe. O canhão soa lá no fundo.'; } f.ferir(32, 'A lança alcançou primeiro.'); return 'A ponta rasga o seu ombro, e você recua agarrando o tronco.'; } },
+        { r: 'Descer o barranco e cruzar por baixo', d: 'Agilidade', f: (f) => { if (f.teste('agilidade', 6)) return 'Você escala o outro lado longe da vista dela.'; f.ferir(30, 'A queda foi alta demais.'); return 'A terra cede, e você rola até o fundo.'; } },
+        { r: 'Oferecer comida pela passagem', d: 'Carisma', f: (f) => { if (f.teste('carisma', 6)) { f.comida(-15); f.pat(6); return 'Ela pega a comida, abre caminho e não tira os olhos de você.'; } f.comida(-15); f.ferir(30, 'O acordo era uma isca.'); return 'Ela pega a comida e ataca no meio da travessia.'; } },
+      ],
+    },
+    rede: {
+      fase: faseArena,
+      titulo: 'Preso no alto',
+      texto: (s) => `Uma rede balança entre duas árvores. Dentro dela, um competidor do Setor ${outro(s, 7)} se debate em silêncio, e a mochila dele ficou caída no chão.`,
+      opcoes: [
+        { r: 'Pegar a mochila e sumir', d: 'Furtividade', f: (f) => { if (f.teste('furtividade', 5)) { f.item('mochila'); f.comida(35); f.agua(20); f.pat(-3); return 'Você leva tudo antes que o dono da rede apareça.'; } f.ferir(35, 'O dono da rede voltou.'); return 'Um assobio atrás de você: quem armou a rede estava esperando.'; } },
+        { r: 'Cortar as cordas e deixar ir', d: 'A Cidadela repara', f: (f) => { f.pat(14); if (f.chance(0.7)) return 'O competidor cai, olha para você por um longo momento e corre.'; f.ferir(30, 'A gentileza foi paga com um golpe.'); return 'Mal os pés tocam o chão, vem o golpe.'; } },
+        { r: 'Dar a volta sem tocar em nada', d: 'Sobrevivência', f: (f) => { if (f.teste('sobrevivencia', 5)) return 'Você reconhece o segundo laço no chão e passa por fora.'; f.ferir(28, 'Havia mais de uma armadilha.'); return 'Um segundo laço arranca você do chão. Soltar-se custa caro.'; } },
+      ],
+    },
+    gruta: {
+      fase: faseArena,
+      titulo: 'Abrigo ocupado',
+      texto: (s) => `A única gruta à vista já tem dono: um rapaz do Setor ${outro(s, 9)} dorme na entrada, com um arco no colo.`,
+      opcoes: [
+        { r: 'Tirar o arco antes que acorde', d: 'Furtividade', f: (f) => { if (f.teste('furtividade', 6)) { f.pat(12); f.curar(10); return 'Ele acorda desarmado, entende e vai embora. A gruta é sua por uma tarde.'; } f.ferir(30, 'O arqueiro tinha sono leve.'); return 'Os olhos dele abrem, e a flecha sai quase à queima-roupa.'; } },
+        { r: 'Acordar de longe e propor dividir', d: 'Carisma', f: (f) => { if (f.teste('carisma', 6)) { f.curar(15); f.pat(8); return 'Vocês dormem em turnos, cada um com um olho aberto.'; } f.ferir(30, 'Ele não quis companhia.'); return 'A resposta é uma flecha que passa rasgando o seu braço.'; } },
+        { r: 'Procurar outro abrigo', d: 'Sobrevivência', f: (f) => { if (f.teste('sobrevivencia', 6)) { f.curar(5); return 'Um vão entre as raízes serve, e ninguém sabe dele.'; } f.ferir(18, 'Uma noite ao relento cobrou o preço.'); return 'Você não acha nada e passa horas no sereno.'; } },
       ],
     },
 
@@ -875,7 +909,7 @@
     }
     const motivo = porQuePerdeu(f, attr, dif);
     f.marcar(motivo, false);
-    f.morrer(`${rivalFinal(s)} venceu o último duelo. ${motivo}`);
+    f.morrer(`${rivalFinal(s)} venceu o último duelo.`);
     return 'Por um instante você acha que vai conseguir.';
   }
 
@@ -897,7 +931,7 @@
   const DIURNOS = ['incendio', 'vespas', 'ferido', 'suprimentos', 'nevoa', 'feras', 'armadilha', 'chamado', 'pomar'];
 
   const NOITES = ['noiteAbrigo', 'noiteRuido', 'noiteHino', 'noiteFrio', 'noiteVozes', 'noiteFogueira', 'noiteChuva', 'noiteFebre', 'noiteVigia'];
-  const ACAO = ['confronto', 'perseguicao', 'emboscada', 'ladrao', 'resgate'];
+  const ACAO = ['confronto', 'perseguicao', 'emboscada', 'ladrao', 'resgate', 'ponte', 'rede', 'gruta'];
   const SEDE = ['sede', 'sede2', 'sede3'];
   const FOME = ['fome', 'fome2', 'fome3'];
 
@@ -947,9 +981,11 @@
       despedida: [0, 1].map(() => sortearInedito(f, `despedida${d2}`, historia.despedida.length)),
     };
     const sorteia = (grupo, total) => sortearInedito(f, grupo, total);
-    // Os aliados nunca são do seu distrito.
+    // Os aliados nunca são do seu distrito, nem os dois do mesmo (cada distrito manda um por sexo).
+    const esp = (i) => DUPLA.especialidade({ aliado: { id: 'a' + i } });
+    const deCasa = DUPLA.especialidade({ distrito: s.distrito, aliado: { id: 'par' } });
     const convidar = () => {
-      const livres = ELENCO.ALIADOS.map((x, i) => i).filter((i) => ELENCO.ALIADOS[i][1] !== s.distrito && !escolhidos.includes(i));
+      const livres = ELENCO.ALIADOS.map((x, i) => i).filter((i) => ELENCO.ALIADOS[i][1] !== s.distrito && !escolhidos.some((e) => ELENCO.ALIADOS[e][1] === ELENCO.ALIADOS[i][1]) && esp(i) !== deCasa && !escolhidos.some((e) => esp(e) === esp(i)));
       const i = f.um(menosVistos(s, 'aliado', livres));
       memorizar(s, 'aliado', i);
       return i;
@@ -1219,7 +1255,7 @@
     },
   };
   // Nas cenas de oportunidade (saque, emboscada) não há do que se defender: ali a opção não aparece.
-  const OPORTUNIDADE = ['ladrao', 'emboscada', 'arena_deserto_acao2', 'arena_deserto_acao3'];
+  const OPORTUNIDADE = ['ladrao', 'emboscada', 'rede', 'arena_deserto_acao2', 'arena_deserto_acao3'];
   [...ACAO, ...ARENAS.flatMap((a) => (a.acao || []).map((e, k) => `arena_${a.id}_acao${k}`))]
     .filter((id) => !OPORTUNIDADE.includes(id))
     .forEach((id) => cenas[id].opcoes.push(emDupla));
