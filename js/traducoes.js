@@ -136,6 +136,7 @@
     ['Você consegue sair vivo?', 'Can you make it out alive?', '¿Puedes salir con vida?'],
     ['Você dura mais que eu?', 'Can you last longer than me?', '¿Duras más que yo?'],
     ['Compartilhar', 'Share', 'Compartir'],
+    ['Copiar texto', 'Copy text', 'Copiar texto'],
     ['Copiado', 'Copied', 'Copiado'],
   ];
   if (typeof module !== 'undefined') module.exports = T;

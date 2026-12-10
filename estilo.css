@@ -34,6 +34,10 @@ button {
   border: 1px solid var(--borda);
   padding: 12px 18px;
 }
+/* display:flex em .linha anularia o atributo hidden. */
+[hidden] { display: none !important; }
+a.botao { font: 16px 'Segoe UI', system-ui, sans-serif; color: var(--creme); text-decoration: none; border: 1px solid var(--borda); padding: 12px 18px; }
+a.botao:hover, a.botao:focus-visible { border-color: var(--brasa); background: #e4571e1f; }
 button:focus-visible { border-color: var(--brasa); background: #e4571e1f; }
 /* Só com mouse: no toque, o destaque ficava preso no botão da mesma posição na tela seguinte. */
 @media (hover: hover) { button:hover:not(:disabled) { border-color: var(--brasa); background: #e4571e1f; } }

@@ -249,21 +249,34 @@
     const idioma = window.Idioma.atual;
     const endereco = `https://ultimocanhao.com.br/${idioma === 'pt' ? '' : `${idioma}/`}`;
     const tudo = `${texto} ${endereco}`;
-    // Abre a lista de aplicativos do aparelho; onde o navegador não tem isso, copia o texto.
-    const botao = el('button', {
+    // No celular abre a lista do aparelho. No computador ela quase não tem redes sociais: mostramos as nossas.
+    const rede = (nome, href) => el('a', { class: 'botao', href, target: '_blank', rel: 'noopener', onclick: () => contar(`enviou-${nome}`) }, nome);
+    const copiar = el('button', {
       type: 'button',
       onclick: async () => {
-        contar('compartilhou');
-        if (navigator.share) {
-          try { await navigator.share({ text: tudo }); return; } catch (e) { if (e.name === 'AbortError') return; }
-        }
+        contar('enviou-copia');
         try {
           await navigator.clipboard.writeText(tudo);
-          botao.textContent = T('Copiado');
-        } catch { window.prompt(T('Compartilhar'), tudo); }
+          copiar.textContent = T('Copiado');
+        } catch { window.prompt(T('Copiar texto'), tudo); }
+      },
+    }, 'Copiar texto');
+    const redes = el('div', { class: 'linha', hidden: true },
+      rede('X', `https://twitter.com/intent/tweet?text=${encodeURIComponent(texto)}&url=${encodeURIComponent(endereco)}`),
+      rede('WhatsApp', `https://wa.me/?text=${encodeURIComponent(tudo)}`),
+      copiar);
+    const botao = el('button', {
+      type: 'button', 'aria-expanded': 'false',
+      onclick: async () => {
+        contar('compartilhou');
+        if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+          try { await navigator.share({ text: tudo }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        }
+        redes.hidden = !redes.hidden;
+        botao.setAttribute('aria-expanded', String(!redes.hidden));
       },
     }, 'Compartilhar');
-    return el('div', { class: 'linha' }, botao);
+    return el('div', {}, el('div', { class: 'linha' }, botao), redes);
   }
 
   function desfecho() {
