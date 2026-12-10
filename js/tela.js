@@ -205,6 +205,7 @@
     if (s.flags.contada) return;
     s.flags.contada = true;
     contar('venceu');
+    if (s.flags.dupla) contar('venceu-em-dupla');
     const p = lerPlacar() || { partidas: 1, vitorias: 0 };
     p.vitorias++;
     gravar(CHAVE_PLACAR, p);
@@ -242,10 +243,12 @@
   // Resultado pronto para postar. Vai sem o nome do personagem.
   function compartilhar() {
     const ganhou = !!s.flags.venceu;
-    const feito = ganhou ? `Venci a 61ª edição pelo Setor ${s.distrito}, com ${s.idade} anos.`
+    const dupla = ganhou && s.flags.dupla;
+    const feito = dupla ? `Venci a 61ª edição em dupla pelo Setor ${s.distrito}, com ${s.idade} anos.`
+      : ganhou ? `Venci a 61ª edição pelo Setor ${s.distrito}, com ${s.idade} anos.`
       : s.dia ? `Entrei pelo Setor ${s.distrito}, com ${s.idade} anos, e o canhão soou para mim no dia ${s.dia}.`
         : `Entrei pelo Setor ${s.distrito}, com ${s.idade} anos, e nem cheguei ao primeiro dia.`;
-    const texto = `${T(feito)} ${T(ganhou ? 'Você consegue sair vivo?' : 'Você dura mais que eu?')}`;
+    const texto = `${T(feito)} ${T(dupla ? 'Você consegue trazer mais alguém?' : ganhou ? 'Você consegue sair vivo?' : 'Você dura mais que eu?')}`;
     const idioma = window.Idioma.atual;
     const endereco = `https://ultimocanhao.com.br/${idioma === 'pt' ? '' : `${idioma}/`}`;
     const tudo = `${texto} ${endereco}`;
@@ -288,11 +291,11 @@
     }
     mostrar(el('section', { class: 'cartao' },
       s.avisos.length > 0 && el('div', { class: 'aviso' }, ...s.avisos.map((a) => el('div', {}, a))),
-      el('div', { class: 'rotulo' }, venceu ? (s.sexo === 'f' ? 'Vitoriosa' : 'Vitorioso') : `Fim de jogo · ${s.dia ? `dia ${s.dia}` : 'antes do primeiro dia'}`),
-      el('h2', {}, venceu ? `${s.nome} venceu a 61ª edição` : `O canhão soou para ${s.nome}`),
+      el('div', { class: 'rotulo' }, venceu ? (s.flags.dupla ? 'Vitória em dupla' : s.sexo === 'f' ? 'Vitoriosa' : 'Vitorioso') : `Fim de jogo · ${s.dia ? `dia ${s.dia}` : 'antes do primeiro dia'}`),
+      el('h2', {}, venceu ? (s.flags.dupla ? `${s.nome} e ${s.flags.dupla} venceram a 61ª edição` : `${s.nome} venceu a 61ª edição`) : `O canhão soou para ${s.nome}`),
       el('p', {}, s.fim.causa),
       s.flags.objetivo && el('p', {}, `Você entrou querendo ${{ voltar: 'voltar para casa a qualquer custo', proteger: 'não deixar ninguém morrer só', recado: 'que a Cidadela lembrasse do seu rosto' }[s.flags.objetivo]}.`),
-      !venceu && el('p', {}, `Restavam ${s.vivos} competidores. Patrocínio: ${s.patrocinio}.`),
+      !venceu && s.vivos > 1 && el('p', {}, `Restavam ${s.vivos} competidores. Patrocínio: ${s.patrocinio}.`),
       compartilhar(),
       el('div', { class: 'rotulo' }, 'O que pesou'),
       el('ul', { class: 'diario' }, ...s.diario.map((d) => el('li', { class: d.bom ? 'bom' : '' }, d.texto))),

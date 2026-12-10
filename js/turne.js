@@ -139,6 +139,7 @@
     abandonou: 'É o setor de {a}, que chamou por você sem resposta.',
     morreu: 'É o setor de {a}, que caminhou ao seu lado até onde deu.',
     atacou: 'É o setor de {a}, que levantou a lâmina contra você.',
+    dupla: 'É o setor de {a}, que saiu vivo da arena junto com você. A outra metade da dupla daqui não voltou.',
     nenhum: 'Você não fez aliança, mas aqui também alguém não voltou.',
   };
 
@@ -151,6 +152,7 @@
     abandonou: 'Antes de seguir viagem, há um retrato de {a} na praça do seu próprio setor. O chamado sem resposta passou na TV.',
     atacou: 'Antes de seguir viagem, há um retrato de {a} na praça do seu próprio setor. A lâmina contra você também passou na TV.',
     morreu: 'Antes de seguir viagem, há um retrato de {a} na praça do seu próprio setor. Vocês caminharam lado a lado.',
+    dupla: 'Antes de seguir viagem, {a} acena para você na praça do seu próprio setor. É a primeira vez que dois voltam juntos.',
   };
 
   // Frases que dão a pista de que a Capital está perdendo a paciência.

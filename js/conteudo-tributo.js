@@ -805,6 +805,46 @@
         { r: 'Separar-se e deixar que o destino decida', d: 'Limpar as mãos', f: (f) => { const n = aliado(f.s); perderAliado(f); f.s.flags.fimAliado = 'separou'; return `Uma hora depois, o canhão de ${n}. Você não precisou olhar.`; } },
       ],
     },
+    // Final raro: aliado leal ao lado e o país torcendo pelos dois.
+    doisVivos: {
+      fase: 'Arena · Final',
+      titulo: 'O hino não toca',
+      exige: (s) => !!s.aliado,
+      texto: (s) => `Restam você e ${aliado(s)}. A regra manda sair um só. O país inteiro olha, e os Diretores esperam.`,
+      opcoes: [
+        { r: (s) => `Largar a arma e sentar ao lado de ${aliado(s)}`, d: 'Só funciona se o país não deixar passar', f: (f) => {
+          const n = aliado(f.s);
+          if (f.teste('carisma', 6, (f.s.patrocinio - PUBLICO_DUPLA) / 100)) return vencerEmDupla(f, 'Vocês se sentam de costas um para o outro e esperam. Nas praças, ninguém volta para casa. Quando o barulho chega à Cidadela, o hino toca com dois nomes.');
+          return vencer(f, `O chão começa a arder e obriga vocês a levantar. ${n} te empurra para fora do fogo e fica. Só resta você.`);
+        } },
+        { r: (s) => `Atacar ${aliado(s)} antes que decidam por vocês`, d: 'Trair', f: (f) => {
+          const n = aliado(f.s);
+          f.s.flags.fimAliado = 'traiu'; f.pat(-25);
+          if (f.s.flags.jurou) { f.pat(-10); f.marcar('Quebrou a palavra dada a {a}', false); }
+          f.marcar(`Traiu ${n} no fim`, false);
+          perderAliado(f);
+          return vencer(f, 'Acaba rápido. Quem torcia por vocês dois não vai esquecer.');
+        } },
+        { r: (s) => `Deixar a vitória para ${aliado(s)}`, d: 'Você não volta', f: (f) => {
+          const n = aliado(f.s);
+          f.marcar(`Deu a vitória a ${n}`, true);
+          f.s.vivos = 1;
+          f.morrer(`Você entregou a vitória a ${n}.`);
+          return `Você solta a arma e dá um passo para trás. ${n} grita que não. Já está decidido.`;
+        } },
+      ],
+    },
+
+    coroacaoDupla: {
+      fase: 'Depois da arena',
+      titulo: 'Duas coroas',
+      texto: (s) => `Curativos escondidos sob a roupa nova. Valentim olha para você e para ${s.flags.dupla}, sem saber a quem se dirigir primeiro. "O que vocês têm a dizer a quem assistiu?" Na primeira fila, o Presidente não pisca.`,
+      opcoes: [
+        { r: 'Agradecer à Cidadela, como mandaram', d: 'Proteger a família', f: (f) => epilogo(f, 'Vocês dizem cada palavra do roteiro. As duas famílias ganham casa e fartura. Ninguém fala no que quase aconteceu.') },
+        { r: 'Dar as mãos e não dizer nada', d: 'Um recado', f: (f) => epilogo(f, 'O silêncio dura mais do que a transmissão aguenta. Nos setores, desconhecidos começam a se dar as mãos. O Presidente anota.', true) },
+      ],
+    },
+
     finalCerco: {
       fase: 'Arena · Final',
       titulo: 'A arena encolhe',
@@ -876,6 +916,25 @@
     return texto + ' O hino toca. A arena é sua.';
   }
 
+  // Os dois saem vivos: a aliança não acaba na arena.
+  function vencerEmDupla(f, texto) {
+    const s = f.s;
+    const n = aliado(s);
+    s.vivos = 2;
+    s.flags.dupla = n;
+    s.flags.fimAliado = 'dupla';
+    s.aliado = null;
+    s.flags.venceu = true;
+    // Coroação própria: as outras falam de um vencedor só.
+    s.fila = ['coroacaoDupla'];
+    f.marcar('Venceu a 61ª edição', true);
+    f.marcar(`Saiu da arena junto com ${n}`, true);
+    return texto + ' A arena é dos dois.';
+  }
+
+  // Patrocínio mínimo para o país segurar os dois.
+  const PUBLICO_DUPLA = 85;
+
   function epilogo(f, texto, desafio) {
     const s = f.s;
     if (desafio) { f.marcar('Desafiou a Cidadela na coroação', false); s.flags.desafiou = true; }
@@ -899,6 +958,12 @@
     if (s.flags.promessa) b += 0.05;
     if (f.tem('lança')) b += 0.12; else if (!f.tem('faca')) b -= 0.15;
     if (f.teste(attr, dif, b)) {
+      // Só para quem entrou jurando proteger (ou jurou a quem está ao lado): é um final raro.
+      if (s.aliado && s.flags.apoio && (s.flags.objetivo === 'proteger' || s.flags.jurou) && s.patrocinio >= PUBLICO_DUPLA) {
+        s.vivos = 2;
+        s.fila = ['doisVivos'];
+        return texto + ' O rival cai. Vocês dois continuam de pé, e o hino não toca.';
+      }
       if (s.aliado) {
         const n = aliado(s);
         s.aliado = null;
