@@ -3,6 +3,10 @@
 !/.gitignore
 !/index.html
 !/previa.png
+!/previa-en.png
+!/previa-es.png
+!/en/
+!/es/
 !/CNAME
 !/estilo.css
 !/js/

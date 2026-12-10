@@ -247,7 +247,7 @@
         : `Entrei pelo Setor ${s.distrito}, com ${s.idade} anos, e nem cheguei ao primeiro dia.`;
     const texto = `${T(feito)} ${T(ganhou ? 'Você consegue sair vivo?' : 'Você dura mais que eu?')}`;
     const idioma = window.Idioma.atual;
-    const endereco = `https://ultimocanhao.com.br/${idioma === 'pt' ? '' : `?idioma=${idioma}`}`;
+    const endereco = `https://ultimocanhao.com.br/${idioma === 'pt' ? '' : `${idioma}/`}`;
     const tudo = `${texto} ${endereco}`;
     // Abre a lista de aplicativos do aparelho; onde o navegador não tem isso, copia o texto.
     const botao = el('button', {
