@@ -94,6 +94,12 @@
     const distrito = el('select', {}, el('option', { value: 0 }, 'Sortear o setor'),
       ...conteudo.DISTRITOS.slice(1).map((d, i) => el('option', { value: i + 1 }, `Setor ${i + 1} · ${d.oficio}`)));
     const sexo = el('select', { required: true }, el('option', { value: '', disabled: true, selected: true }, 'Escolha o sexo'), el('option', { value: 'f' }, 'Feminino'), el('option', { value: 'm' }, 'Masculino'));
+    // O par é sempre do outro sexo; o rótulo acompanha a escolha.
+    const rotuloPar = () => T(sexo.value === 'f' ? 'Nome do seu par de setor, um menino (opcional)'
+      : sexo.value === 'm' ? 'Nome do seu par de setor, uma menina (opcional)' : 'Nome do seu par de setor (opcional)');
+    const textoPar = document.createTextNode(rotuloPar());
+    const nomePar = el('input', { maxlength: 24, placeholder: 'Em branco, o jogo sorteia' });
+    sexo.addEventListener('change', () => { textoPar.data = rotuloPar(); });
     const porte = el('select', {}, el('option', { value: '' }, 'Sortear o porte'), ...Object.entries(conteudo.PORTES).map(([k, p]) => el('option', { value: k }, p.rotulo)));
     const idade = el('select', {}, el('option', { value: 0 }, 'Sortear a idade'), ...[12, 13, 14, 15, 16, 17, 18].map((n) => el('option', { value: n }, `${n} anos`)));
     const form = el('form', {
@@ -112,6 +118,8 @@
           sexo: sexo.value,
           idade: Number(idade.value) || 12 + (c % 7),
           porte: porte.value || Object.keys(conteudo.PORTES)[d % 3],
+          // Sem os sinais que o jogo usa para preencher frases.
+          nomePar: nomePar.value.replace(/[‹›{}]/g, '').trim(),
           seed,
           vistos: lerVistos(),
         });
@@ -131,6 +139,7 @@
     el('label', {}, 'Sexo', sexo),
     el('label', {}, 'Idade', idade),
     el('label', {}, 'Porte', porte),
+    el('label', {}, textoPar, nomePar),
     el('div', { class: 'linha' },
       el('button', { type: 'submit', class: 'principal' }, 'Ir para a Chamada'),
       el('button', { type: 'button', onclick: inicio }, 'Voltar')));

@@ -166,12 +166,12 @@
       }
     }
 
-    function novo({ nome, distrito, idade, sexo = 'f', porte = 'medio', seed, vistos = {} }) {
+    function novo({ nome, distrito, idade, sexo = 'f', porte = 'medio', seed, vistos = {}, nomePar = '' }) {
       const s = {
         versao: 7, papel: 'tributo', rng: seed | 0, semente: seed | 0,
         // O que a pessoa já viu em outras partidas, para não repetir.
         vistos: JSON.parse(JSON.stringify(vistos)), vk: {},
-        nome, distrito, idade, sexo, porte,
+        nome, distrito, idade, sexo, porte, nomePar,
         attrs: { forca: 3, agilidade: 3, sobrevivencia: 3, furtividade: 3, carisma: 3 },
         saude: 100, agua: 100, comida: 100, patrocinio: 10, nota: null,
         itens: [], saberes: [], flags: {}, diario: [], avisos: [], usados: [],

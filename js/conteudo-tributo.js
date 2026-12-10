@@ -1034,7 +1034,8 @@
     const historia = HISTORIAS[d2];
     const outro = s.sexo === 'f' ? 'm' : 'f';
     const [nome, quem] = historia.pares[outro][sortearInedito(f, `par${d2}${outro}`, historia.pares[outro].length)];
-    s.par = { nome, quem };
+    // Quem joga pode dar nome ao par; o resto da história dele continua sorteado.
+    s.par = { nome: s.nomePar || nome, quem };
     s.flags.var = {
       sorteio: sortearInedito(f, 'sorteio', COMUNS.sorteio.length),
       praca: sortearInedito(f, `praca${d2}`, historia.pracas.length),
@@ -1517,7 +1518,7 @@
     distrito: (s) => {
       if (!s.flags.nomeAliado) return TURNE.ALIANCA.nenhum;
       const fim = s.flags.fimAliado || 'morreu';
-      const deCasa = s.flags.parAliado || s.flags.nomeAliado === s.par.nome;
+      const deCasa = s.flags.parAliado || (!s.nomePar && s.flags.nomeAliado === s.par.nome);
       return (deCasa ? TURNE.DE_CASA : TURNE.ALIANCA)[fim];
     },
     festa: (s) => (PERSONAS[s.flags.persona] ? `A Cidadela espera o personagem ${nomeDoEstilo(s, s.flags.persona)}.` : 'A Cidadela espera um espetáculo.'),
