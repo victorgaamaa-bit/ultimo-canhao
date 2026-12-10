@@ -239,6 +239,33 @@
     if (decidido) cartao.querySelector('button').focus();
   }
 
+  // Resultado pronto para postar. Vai sem o nome do personagem.
+  function compartilhar() {
+    const ganhou = !!s.flags.venceu;
+    const feito = ganhou ? `Venci a 61ª edição pelo Setor ${s.distrito}, com ${s.idade} anos.`
+      : s.dia ? `Entrei pelo Setor ${s.distrito}, com ${s.idade} anos, e o canhão soou para mim no dia ${s.dia}.`
+        : `Entrei pelo Setor ${s.distrito}, com ${s.idade} anos, e nem cheguei ao primeiro dia.`;
+    const texto = `${T(feito)} ${T(ganhou ? 'Você consegue sair vivo?' : 'Você dura mais que eu?')}`;
+    const idioma = window.Idioma.atual;
+    const endereco = `https://ultimocanhao.com.br/${idioma === 'pt' ? '' : `?idioma=${idioma}`}`;
+    const tudo = `${texto} ${endereco}`;
+    // Abre a lista de aplicativos do aparelho; onde o navegador não tem isso, copia o texto.
+    const botao = el('button', {
+      type: 'button',
+      onclick: async () => {
+        contar('compartilhou');
+        if (navigator.share) {
+          try { await navigator.share({ text: tudo }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        }
+        try {
+          await navigator.clipboard.writeText(tudo);
+          botao.textContent = T('Copiado');
+        } catch { window.prompt(T('Compartilhar'), tudo); }
+      },
+    }, 'Compartilhar');
+    return el('div', { class: 'linha' }, botao);
+  }
+
   function desfecho() {
     const venceu = s.fim.venceu;
     if (!s.fim.contado) {
@@ -253,6 +280,7 @@
       el('p', {}, s.fim.causa),
       s.flags.objetivo && el('p', {}, `Você entrou querendo ${{ voltar: 'voltar para casa a qualquer custo', proteger: 'não deixar ninguém morrer só', recado: 'que a Cidadela lembrasse do seu rosto' }[s.flags.objetivo]}.`),
       !venceu && el('p', {}, `Restavam ${s.vivos} competidores. Patrocínio: ${s.patrocinio}.`),
+      compartilhar(),
       el('div', { class: 'rotulo' }, 'O que pesou'),
       el('ul', { class: 'diario' }, ...s.diario.map((d) => el('li', { class: d.bom ? 'bom' : '' }, d.texto))),
       el('div', { class: 'linha' },

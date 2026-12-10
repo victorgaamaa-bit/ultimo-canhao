@@ -130,6 +130,13 @@
     ['O que pesou', 'What made the difference', 'Lo que pesó'],
     ['Novo competidor', 'New competitor', 'Nuevo competidor'],
     ['Início', 'Home', 'Inicio'],
+    ['Venci a 61ª edição pelo Setor ‹›, com ‹› anos.', 'I won the 61st edition for Sector ‹›, aged ‹›.', 'Gané la 61.ª edición por el Sector ‹›, con ‹› años.'],
+    ['Entrei pelo Setor ‹›, com ‹› anos, e o canhão soou para mim no dia ‹›.', 'I went in for Sector ‹›, aged ‹›, and the cannon fired for me on day ‹›.', 'Entré por el Sector ‹›, con ‹› años, y el cañón sonó por mí el día ‹›.'],
+    ['Entrei pelo Setor ‹›, com ‹› anos, e nem cheguei ao primeiro dia.', 'I went in for Sector ‹›, aged ‹›, and never even reached the first day.', 'Entré por el Sector ‹›, con ‹› años, y ni llegué al primer día.'],
+    ['Você consegue sair vivo?', 'Can you make it out alive?', '¿Puedes salir con vida?'],
+    ['Você dura mais que eu?', 'Can you last longer than me?', '¿Duras más que yo?'],
+    ['Compartilhar', 'Share', 'Compartir'],
+    ['Copiado', 'Copied', 'Copiado'],
   ];
   if (typeof module !== 'undefined') module.exports = T;
   else raiz.Traducoes = T;
