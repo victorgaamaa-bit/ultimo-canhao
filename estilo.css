@@ -50,6 +50,7 @@ button.principal:focus-visible { background: #f06a30; }
 .papeis strong { display: block; font-size: 20px; }
 .papeis small { color: inherit; opacity: 0.85; }
 .linha { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.compartilhar { margin-bottom: 26px; }
 /* minmax(0, 1fr): a opção mais comprida de uma lista não pode decidir a largura da tela. */
 form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 440px; }
 label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 14px; color: var(--fraco); }

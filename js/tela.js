@@ -288,7 +288,7 @@
         botao.setAttribute('aria-expanded', String(!redes.hidden));
       },
     }, 'Compartilhar');
-    return el('div', {}, el('div', { class: 'linha' }, botao), redes);
+    return el('div', { class: 'compartilhar' }, el('div', { class: 'linha' }, botao), redes);
   }
 
   function desfecho() {
