@@ -127,6 +127,7 @@
         const p = lerPlacar() || { partidas: 0, vitorias: 0 };
         p.partidas++;
         gravar(CHAVE_PLACAR, p);
+        s.relogio = { ultimo: Date.now(), ativo: 0 };
         gravar(CHAVE, s);
         contar('comecou');
         contar(`setor-${s.distrito}`);
@@ -191,9 +192,22 @@
     contar(`chegou-${marco}`);
   }
 
+  // Tempo de jogo de verdade: pausas longas (sair e voltar) contam no máximo 2 minutos cada.
+  function tempoDePartida() {
+    const agora = Date.now();
+    const r = s.relogio || (s.relogio = { ultimo: agora, ativo: 0 });
+    r.ativo += Math.min(Math.max(0, agora - r.ultimo), 120000);
+    r.ultimo = agora;
+    return r.ativo / 60000;
+  }
+  // Só a faixa vai para a contagem, nunca o valor exato.
+  const faixaDeTempo = (min) => (min < 2 ? '0a2' : min < 5 ? '2a5' : min < 10 ? '5a10' : min < 15 ? '10a15' : min < 20 ? '15a20' : min < 30 ? '20a30' : '30+');
+
   function agir(fn) {
     const jaAcabou = !!s.fim;
+    const minutos = tempoDePartida();
     fn();
+    if (!jaAcabou && s.fim) contar(`tempo-${s.fim.venceu ? 'venceu' : 'morreu'}-${faixaDeTempo(minutos)}`);
     // A tela em que a partida acabou em morte.
     if (!jaAcabou && s.fim && !s.fim.venceu) {
       const onde = s.cena ? s.cena.split('~')[0] : 'entre-cenas';
