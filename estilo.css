@@ -51,6 +51,10 @@ button.principal:focus-visible { background: #f06a30; }
 .papeis small { color: inherit; opacity: 0.85; }
 .linha { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .compartilhar { margin-bottom: 26px; }
+.assinatura { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-family: 'Segoe UI', system-ui, sans-serif; border-bottom: 1px solid var(--borda); padding-bottom: 10px; margin-bottom: 14px; }
+.assinatura strong { font-size: 20px; text-transform: uppercase; }
+.assinatura span { color: var(--brasa); font-weight: 700; font-size: 14px; }
+.assinatura small { flex-basis: 100%; color: var(--fraco); font-size: 13px; }
 /* minmax(0, 1fr): a opção mais comprida de uma lista não pode decidir a largura da tela. */
 form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 440px; }
 label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; font-size: 14px; color: var(--fraco); }

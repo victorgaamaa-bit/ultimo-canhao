@@ -9,9 +9,11 @@
     [/\bdo mentor\b/g, 'da mentora'], [/\bseu mentor\b/g, 'sua mentora'], [/\bSeu mentor\b/g, 'Sua mentora']];
   const NO_ESPANHOL = [[/\b([Ee])l mentor\b/g, '$1a mentora'], [/\b([Aa])l mentor\b/g, '$1 la mentora'], [/\b([Dd])el mentor\b/g, '$1e la mentora'],
     [/\b([Tt]u) mentor\b/g, '$1 mentora']];
+  const NO_FRANCES = [[/\b([Ll])e mentor\b/g, '$1a mentore'], [/\b([Tt])on mentor\b/g, '$1a mentore'], [/\b([Ss])on mentor\b/g, '$1a mentore'],
+    [/\bdu mentor\b/g, 'de la mentore'], [/\bau mentor\b/g, 'à la mentore']];
   const trocar = (t, regras) => regras.reduce((x, [de, para]) => x.replace(de, para), t);
 
-  function criarTradutor(linhas, coluna) {
+  function criarTradutor(linhas, coluna, mentora = coluna === 2 ? NO_ESPANHOL : null) {
     const exatas = new Map(), moldes = [];
     const juntar = (pt, tr) => {
       pt = pt.trim(); tr = tr.trim();
@@ -36,7 +38,7 @@
     }
     for (const l of linhas) {
       const fem = trocar(l[0], FEMININO);
-      if (fem !== l[0]) juntar(fem, coluna === 2 ? trocar(l[coluna], NO_ESPANHOL) : l[coluna]);
+      if (fem !== l[0]) juntar(fem, mentora ? trocar(l[coluna], mentora) : l[coluna]);
     }
     moldes.sort((a, b) => b.letras - a.letras);
 
@@ -92,20 +94,22 @@
     return traduzir;
   }
 
-  if (typeof module !== 'undefined') { module.exports = { criarTradutor }; return; }
+  if (typeof module !== 'undefined') { module.exports = { criarTradutor, NO_FRANCES }; return; }
 
   const CHAVE = 'ultimocanhao.idioma';
   // Idiomas que aparecem no seletor (tradução conferida com testes/idiomas.js).
   const PRONTOS = ['pt', 'en', 'es'];
-  const NOMES = { pt: 'PT', en: 'EN', es: 'ES' };
+  const NOMES = { pt: 'PT', en: 'EN', es: 'ES', fr: 'FR' };
 
   const pedido = new URLSearchParams(location.search).get('idioma');
   let atual = pedido;
   try { atual = pedido || localStorage.getItem(CHAVE); } catch { /* sem armazenamento */ }
-  if (!NOMES[atual]) atual = 'pt';
+  if (!PRONTOS.includes(atual)) atual = 'pt';
 
-  const coluna = { en: 1, es: 2 }[atual];
-  const traduzir = coluna ? criarTradutor(raiz.Traducoes, coluna) : (t) => t;
+  const coluna = { en: 1, es: 2, fr: 1 }[atual];
+  const traduzir = !coluna ? (t) => t
+    : atual === 'fr' ? criarTradutor(raiz.TraducoesFr, coluna, NO_FRANCES)
+      : criarTradutor(raiz.Traducoes, coluna);
   if (coluna) {
     document.documentElement.lang = atual;
     document.title = `${traduzir('Último')} ${traduzir('Canhão')}`;

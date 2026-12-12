@@ -263,7 +263,29 @@
     if (decidido) cartao.querySelector('button').focus();
   }
 
-  // Resultado pronto para postar. Vai sem o nome do personagem.
+  const rotuloFinal = () => (s.fim.venceu ? (s.flags.dupla ? 'Vitória em dupla' : s.sexo === 'f' ? 'Vitoriosa' : 'Vitorioso') : `Fim de jogo · ${s.dia ? `dia ${s.dia}` : 'antes do primeiro dia'}`);
+  const tituloFinal = () => (s.fim.venceu ? (s.flags.dupla ? `${s.nome} e ${s.flags.dupla} venceram a 61ª edição` : `${s.nome} venceu a 61ª edição`) : `O canhão soou para ${s.nome}`);
+  const quemFinal = () => [`Setor ${s.distrito}`, `${s.idade} anos`].map(T).join(' · ');
+  const marcaDoJogo = () => `${T('Último')} ${T('Canhão')}`;
+
+  // A imagem do resultado, para quem quer mostrar a tela e não só um texto.
+  function imagemFinal(pergunta) {
+    const itens = new Map();
+    for (const d of s.diario) {
+      const item = itens.get(d.texto) || itens.set(d.texto, { texto: T(d.texto), bom: d.bom, vezes: 0 }).get(d.texto);
+      item.vezes++;
+    }
+    const tela = window.desenharCartao({
+      jogo: marcaDoJogo(), endereco: 'ultimocanhao.com.br', rotulo: T(rotuloFinal()), titulo: T(tituloFinal()), quem: quemFinal(),
+      causa: T(s.fim.causa), pesou: T('O que pesou'), diario: [...itens.values()], pergunta: T(pergunta),
+    });
+    // Conversão na hora: o celular só abre o menu de compartilhar logo depois do toque.
+    const url = tela.toDataURL('image/png');
+    const bytes = Uint8Array.from(atob(url.split(',')[1]), (x) => x.charCodeAt(0));
+    return { url, arquivo: new File([bytes], 'ultimocanhao.png', { type: 'image/png' }) };
+  }
+
+  // Resultado pronto para postar. O texto vai sem o nome do personagem.
   function compartilhar() {
     const ganhou = !!s.flags.venceu;
     const dupla = ganhou && s.flags.dupla;
@@ -271,7 +293,8 @@
       : ganhou ? `Venci a 61ª edição pelo Setor ${s.distrito}, com ${s.idade} anos.`
       : s.dia ? `Entrei pelo Setor ${s.distrito}, com ${s.idade} anos, e o canhão soou para mim no dia ${s.dia}.`
         : `Entrei pelo Setor ${s.distrito}, com ${s.idade} anos, e nem cheguei ao primeiro dia.`;
-    const texto = `${T(feito)} ${T(dupla ? 'Você consegue trazer mais alguém?' : ganhou ? 'Você consegue sair vivo?' : 'Você dura mais que eu?')}`;
+    const pergunta = dupla ? 'Você consegue trazer mais alguém?' : ganhou ? 'Você consegue sair vivo?' : 'Você dura mais que eu?';
+    const texto = `${T(feito)} ${T(pergunta)}`;
     const idioma = window.Idioma.atual;
     const endereco = `https://ultimocanhao.com.br/${idioma === 'pt' ? '' : `${idioma}/`}`;
     const tudo = `${texto} ${endereco}`;
@@ -287,7 +310,18 @@
         } catch { window.prompt(T('Copiar texto'), tudo); }
       },
     }, 'Copiar texto');
+    const baixar = el('button', {
+      type: 'button',
+      onclick: () => {
+        contar('enviou-imagem');
+        const link = el('a', { href: imagemFinal(pergunta).url, download: 'ultimocanhao.png' });
+        document.body.append(link);
+        link.click();
+        link.remove();
+      },
+    }, 'Baixar imagem');
     const redes = el('div', { class: 'linha', hidden: true },
+      baixar,
       rede('X', `https://twitter.com/intent/tweet?text=${encodeURIComponent(texto)}&url=${encodeURIComponent(endereco)}`),
       rede('WhatsApp', `https://wa.me/?text=${encodeURIComponent(tudo)}`),
       copiar);
@@ -296,7 +330,12 @@
       onclick: async () => {
         contar('compartilhou');
         if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-          try { await navigator.share({ text: tudo }); return; } catch (e) { if (e.name === 'AbortError') return; }
+          let envio = { text: tudo };
+          try {
+            const files = [imagemFinal(pergunta).arquivo];
+            if (navigator.canShare?.({ files })) envio = { files, text: tudo };
+          } catch { /* sem imagem, vai só o texto */ }
+          try { await navigator.share(envio); return; } catch (e) { if (e.name === 'AbortError') return; }
         }
         redes.hidden = !redes.hidden;
         botao.setAttribute('aria-expanded', String(!redes.hidden));
@@ -314,8 +353,10 @@
     }
     mostrar(el('section', { class: 'cartao' },
       s.avisos.length > 0 && el('div', { class: 'aviso' }, ...s.avisos.map((a) => el('div', {}, a))),
-      el('div', { class: 'rotulo' }, venceu ? (s.flags.dupla ? 'Vitória em dupla' : s.sexo === 'f' ? 'Vitoriosa' : 'Vitorioso') : `Fim de jogo · ${s.dia ? `dia ${s.dia}` : 'antes do primeiro dia'}`),
-      el('h2', {}, venceu ? (s.flags.dupla ? `${s.nome} e ${s.flags.dupla} venceram a 61ª edição` : `${s.nome} venceu a 61ª edição`) : `O canhão soou para ${s.nome}`),
+      // Quem só dá print leva junto o nome do jogo e o endereço.
+      el('div', { class: 'assinatura' }, el('strong', {}, marcaDoJogo()), el('span', {}, 'ultimocanhao.com.br'), el('small', {}, quemFinal())),
+      el('div', { class: 'rotulo' }, rotuloFinal()),
+      el('h2', {}, tituloFinal()),
       el('p', {}, s.fim.causa),
       s.flags.objetivo && el('p', {}, `Você entrou querendo ${{ voltar: 'voltar para casa a qualquer custo', proteger: 'não deixar ninguém morrer só', recado: 'que a Cidadela lembrasse do seu rosto' }[s.flags.objetivo]}.`),
       !venceu && s.vivos > 1 && el('p', {}, `Restavam ${s.vivos} competidores. Patrocínio: ${s.patrocinio}.`),

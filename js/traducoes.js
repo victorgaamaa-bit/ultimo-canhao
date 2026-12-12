@@ -3,6 +3,7 @@
 (function (raiz) {
   'use strict';
   const T = [
+    ['Baixar imagem', 'Download image', 'Descargar imagen'],
     ['Você e ‹› sabem para onde ir.', 'You and ‹› know where to go.', 'Tú y ‹› saben adónde ir.'],
     ['Os Diretores secam o oásis.', 'The Directors dry up the oasis.', 'Los Directores secan el oasis.'],
     ['Só resta um palmo de água, junto ao chifre de latão.', 'Only a hand’s depth of water remains, beside the brass horn.', 'Solo queda un palmo de agua, junto al cuerno de latón.'],

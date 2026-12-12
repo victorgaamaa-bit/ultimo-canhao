@@ -22,7 +22,15 @@
   <footer>Jogo independente e gratuito. Personagens e textos originais.</footer>
   <script src="js/motor.js"></script>
   <script src="js/traducoes.js"></script>
-  <script src="js/traducoes-cenas.js"></script>
+  <!-- Cada tradução pesa bastante: só baixa a do idioma escolhido. -->
+  <script>
+    (function () {
+      var i = new URLSearchParams(location.search).get('idioma');
+      try { i = i || localStorage.getItem('ultimocanhao.idioma'); } catch (e) {}
+      var a = i === 'en' || i === 'es' ? 'traducoes-cenas' : i === 'fr' ? 'traducoes-fr' : '';
+      if (a) document.write('<script src="js/' + a + '.js"><\/script>');
+    })();
+  </script>
   <script src="js/idioma.js"></script>
   <script src="js/distritos.js"></script>
   <script src="js/distritos-mais-1.js"></script>
@@ -37,6 +45,7 @@
   <script src="js/turne.js"></script>
   <script src="js/conteudo-tributo.js"></script>
   <script src="js/contagem.js"></script>
+  <script src="js/cartao.js"></script>
   <script src="js/tela.js"></script>
 </body>
 </html>
