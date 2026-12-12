@@ -98,7 +98,7 @@
 
   const CHAVE = 'ultimocanhao.idioma';
   // Idiomas que aparecem no seletor (tradução conferida com testes/idiomas.js).
-  const PRONTOS = ['pt', 'en', 'es'];
+  const PRONTOS = ['pt', 'en', 'es', 'fr'];
   const NOMES = { pt: 'PT', en: 'EN', es: 'ES', fr: 'FR' };
 
   const pedido = new URLSearchParams(location.search).get('idioma');

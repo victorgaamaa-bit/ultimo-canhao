@@ -3,6 +3,13 @@
 (function (raiz) {
   'use strict';
   const T = [
+    ['tecnologia', 'technology', 'tecnología'],
+    ['pesca', 'fishing', 'pesca'],
+    ['energia', 'power', 'energía'],
+    ['transporte', 'transportation', 'transporte'],
+    ['madeira', 'lumber', 'madera'],
+    ['tecidos', 'textiles', 'textiles'],
+    ['rebanhos', 'livestock', 'ganado'],
     ['Baixar imagem', 'Download image', 'Descargar imagen'],
     ['Você e ‹› sabem para onde ir.', 'You and ‹› know where to go.', 'Tú y ‹› saben adónde ir.'],
     ['Os Diretores secam o oásis.', 'The Directors dry up the oasis.', 'Los Directores secan el oasis.'],
