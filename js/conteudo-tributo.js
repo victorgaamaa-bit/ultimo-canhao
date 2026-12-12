@@ -1194,7 +1194,9 @@
     if (presente === 'remedio') { f.curar(35); s.avisos.push('Um paraquedas prateado: pomada da Cidadela. Seus patrocinadores não te esqueceram.'); }
     if (presente === 'agua') { f.agua(55); s.avisos.push('Um paraquedas prateado traz um cantil cheio.'); }
     if (presente === 'comida') { f.comida(55); s.avisos.push('Um paraquedas prateado traz pão ainda morno.'); }
-    f.pat(-14);
+    // Cada presente sai mais caro que o anterior (14, 22, 30...), como nas dádivas dos livros.
+    f.pat(-14 - 8 * (s.flags.presentes || 0));
+    s.flags.presentes = (s.flags.presentes || 0) + 1;
     f.marcar('Um patrocinador te socorreu', true);
   }
 
