@@ -860,10 +860,10 @@
       titulo: 'Os dois últimos',
       texto: (s) => `${rivalFinal(s)} gira a arma na mão${s.flags.favoritosFracos ? ', com o rosto fundo de fome' : ''}. ${s.flags.rivalForte ? 'Usa a armadura que ganhou na Trompa. ' : ''}O céu inteiro está assistindo.`,
       opcoes: [
-        { r: (s) => golpe(s)[0], d: (s) => golpe(s)[1], se: (s) => s.saberes.includes('rival') && !s.flags.titoMorto, f: (f) => duelo(f, 'agilidade', 6, 0.1, golpe(f.s)[2]) },
-        { r: 'Lutar de frente', d: 'Força', f: (f) => duelo(f, 'forca', 9, -0.05, 'Golpe a golpe, até que só você continua de pé.') },
-        { r: 'Levar a luta para a armadilha', d: 'Só se preparou o terreno', se: (s) => s.flags.preparado, f: (f) => duelo(f, 'agilidade', 6, 0.05, 'O tornozelo enrosca na corda. Você não desperdiça o segundo que ganha.') },
-        { r: 'Cansar o adversário e atacar na hora certa', d: 'Fôlego', f: (f) => duelo(f, 'agilidade', 9, -0.05, 'Cada golpe no vazio custa caro a quem ataca. Quando os braços caem, você avança.') },
+        { r: (s) => golpe(s)[0], d: (s) => golpe(s)[1], se: (s) => s.saberes.includes('rival') && !s.flags.titoMorto, f: (f) => duelo(f, 'agilidade', 6, 0.1, golpe(f.s)[2], `${rivalFinal(f.s)} percebe o golpe um instante antes e responde primeiro.`) },
+        { r: 'Lutar de frente', d: 'Força', f: (f) => duelo(f, 'forca', 9, -0.05, 'Golpe a golpe, até que só você continua de pé.', `Golpe a golpe, até que um dos seus sai atrasado. ${rivalFinal(f.s)} não perdoa.`) },
+        { r: 'Levar a luta para a armadilha', d: 'Só se preparou o terreno', se: (s) => s.flags.preparado, f: (f) => duelo(f, 'agilidade', 6, 0.05, 'O tornozelo enrosca na corda. Você não desperdiça o segundo que ganha.', `${rivalFinal(f.s)} salta a corda que você esticou e cai sobre você antes que dê para recuar.`) },
+        { r: 'Cansar o adversário e atacar na hora certa', d: 'Fôlego', f: (f) => duelo(f, 'agilidade', 9, -0.05, 'Cada golpe no vazio custa caro a quem ataca. Quando os braços caem, você avança.', `O fôlego que acaba primeiro é o seu. ${rivalFinal(f.s)} espera o seu braço baixar e avança.`) },
         { r: 'Jogar fora a arma e apelar à Cidadela', d: 'Só funciona com o público inteiro ao seu lado', f: (f) => { if (f.s.patrocinio >= 85 && f.teste('carisma', 7)) { return vencer(f, 'A multidão grita o seu nome tão alto que os Diretores escolhem por ela: um raio do céu encerra os Jogos a seu favor.'); } f.morrer(`${rivalFinal(f.s)} não se comoveu.`); return 'Silêncio. Depois, o golpe.'; } },
       ],
     },
@@ -947,7 +947,7 @@
     return texto;
   }
 
-  function duelo(f, attr, dif, bonus, texto) {
+  function duelo(f, attr, dif, bonus, texto, perda) {
     const s = f.s;
     let b = bonus;
     if (s.flags.apoio) b += 0.2;
@@ -975,7 +975,7 @@
     const motivo = porQuePerdeu(f, attr, dif);
     f.marcar(motivo, false);
     f.morrer(`${rivalFinal(s)} venceu o último duelo.`);
-    return 'Por um instante você acha que vai conseguir.';
+    return perda;
   }
 
   // O que mais atrapalhou no duelo, do mais ao menos evidente.
@@ -1470,9 +1470,9 @@
       texto: (s) => preencher(s, v.x) + (s.flags.favoritosFracos ? ' A fome aparece no rosto do outro lado.' : '') + (s.flags.rivalForte ? ' O equipamento novo brilha no corpo de quem te enfrenta.' : ''),
       opcoes: [
         base[0],
-        op(v.frente[0], v.frente[1], (f) => duelo(f, 'forca', 9, -0.05, preencher(f.s, v.frente[2]))),
-        op(v.armadilha[0], 'Só se preparou o terreno', (f) => duelo(f, 'agilidade', 6, 0.05, preencher(f.s, v.armadilha[1])), (s) => s.flags.preparado),
-        op(v.cansar[0], v.cansar[1], (f) => duelo(f, 'agilidade', 9, -0.05, preencher(f.s, v.cansar[2]))),
+        op(v.frente[0], v.frente[1], (f) => duelo(f, 'forca', 9, -0.05, preencher(f.s, v.frente[2]), preencher(f.s, v.frente[3]))),
+        op(v.armadilha[0], 'Só se preparou o terreno', (f) => duelo(f, 'agilidade', 6, 0.05, preencher(f.s, v.armadilha[1]), preencher(f.s, v.armadilha[2])), (s) => s.flags.preparado),
+        op(v.cansar[0], v.cansar[1], (f) => duelo(f, 'agilidade', 9, -0.05, preencher(f.s, v.cansar[2]), preencher(f.s, v.cansar[3]))),
         op(v.apelar[0], v.apelar[1], (f) => {
           if (f.s.patrocinio >= 85 && f.teste('carisma', 7)) return vencer(f, preencher(f.s, win));
           f.morrer(preencher(f.s, causa)); return falha;
