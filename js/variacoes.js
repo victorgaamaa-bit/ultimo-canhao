@@ -4,6 +4,7 @@
 (function (raiz) {
   'use strict';
   const V = [
+    [0,"Você foge de mãos vazias, com um corte fundo.","Sai dali sem nada e com a carne aberta.","O prêmio fica para trás, e o sangue vai com você.","Dá para fugir, mas sem nada e com um talho feio.","Você se arrasta para longe, com um ferimento sério e sem o que foi buscar."],
     [0,"Ficar no terraço olhando a cidade","Subir ao terraço e ver as luzes","Passar a noite na sacada","Respirar o ar lá de cima","Contemplar a Cidadela do alto"],
     [0,"As câmeras podem notar","Alguém pode filmar","Um momento que rende imagem","A lente costuma achar quem está só","Pode comover quem assiste"],
     [0,"\"Isso vai te custar caro.\" Mesmo assim, não vem pedido para desistir.","\"Bonito. E caro.\" Nenhuma tentativa de convencer você do contrário.","Um silêncio comprido. \"Então vai doer mais\", é a única resposta.","\"Gente assim morre cedo ou vira lenda.\" O assunto acaba ali.","Baltazar demora a responder. \"Eu já quis isso também.\""],

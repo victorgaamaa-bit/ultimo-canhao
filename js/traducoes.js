@@ -3,6 +3,11 @@
 (function (raiz) {
   'use strict';
   const T = [
+    ["Você foge de mãos vazias, com um corte fundo.", "You flee empty-handed, with a deep cut.", "Huyes con las manos vacías y un corte profundo."],
+    ["Sai dali sem nada e com a carne aberta.", "You get out with nothing and your flesh laid open.", "Sales de allí sin nada y con la carne abierta."],
+    ["O prêmio fica para trás, e o sangue vai com você.", "The prize stays behind, and the bleeding goes with you.", "El premio queda atrás, y la sangre se va contigo."],
+    ["Dá para fugir, mas sem nada e com um talho feio.", "You can still run, but with nothing and an ugly gash.", "Logras huir, pero sin nada y con un tajo feo."],
+    ["Você se arrasta para longe, com um ferimento sério e sem o que foi buscar.", "You drag yourself away, badly wounded and without what you came for.", "Te arrastras lejos, con una herida seria y sin lo que fuiste a buscar."],
     ['tecnologia', 'technology', 'tecnología'],
     ['pesca', 'fishing', 'pesca'],
     ['energia', 'power', 'energía'],

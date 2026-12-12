@@ -228,6 +228,9 @@
     if (s.flags.contada) return;
     s.flags.contada = true;
     contar('venceu');
+    // Para comparar com setor-N e idade-N e saber quanto cada um vence de verdade.
+    contar(`venceu-setor-${s.distrito}`);
+    contar(`venceu-idade-${s.idade}`);
     if (s.flags.dupla) contar('venceu-em-dupla');
     const p = lerPlacar() || { partidas: 1, vitorias: 0 };
     p.vitorias++;
@@ -240,6 +243,11 @@
     const partes = [`Saúde ${s.saude}`, `Patrocínio ${s.patrocinio}`, s.dia > 0 && `Água ${s.agua}`, s.dia > 0 && `Comida ${s.comida}`, `${s.vivos} vivos`].filter(Boolean).map(T);
     if (s.aliado) partes.push(`${conteudo.ALIADOS[s.aliado.id].nome(s)} ${T(conteudo.confianca(s))}${s.flags.aliadoFerido ? T(' (com ferimento)') : ''}`);
     return partes.join(' · ');
+  }
+
+  // O que a pessoa faz no banquete (todas as versões da cena têm a mesma ordem de opções).
+  function contarBanquete(i) {
+    if (s.cena?.split('~')[0] === 'banquete') contar(`banquete-${['escondido', 'frente', 'nao-foi'][i]}`);
   }
 
   function jogo() {
@@ -256,7 +264,7 @@
       const seguir = el('button', { type: 'button', class: 'principal', onclick: () => agir(() => motor.continuar(s)) }, s.fim ? 'Ver o desfecho' : 'Continuar');
       cartao.append(el('div', { class: 'resultado', role: 'status' }, el('p', {}, s.resultado)), el('div', { class: 'linha' }, seguir));
     } else {
-      cartao.append(el('div', { class: 'opcoes' }, ...v.opcoes.map((o, n) => el('button', { type: 'button', onclick: () => agir(() => motor.escolher(s, o.i)) },
+      cartao.append(el('div', { class: 'opcoes' }, ...v.opcoes.map((o, n) => el('button', { type: 'button', onclick: () => { contarBanquete(o.i); agir(() => motor.escolher(s, o.i)); } },
         el('kbd', {}, String(n + 1)), el('span', {}, o.rotulo, el('small', {}, o.detalhe))))));
     }
     mostrar(el('div', { class: 'jogo' }, painel(), cartao));
@@ -335,7 +343,11 @@
             const files = [imagemFinal(pergunta).arquivo];
             if (navigator.canShare?.({ files })) envio = { files, text: tudo };
           } catch { /* sem imagem, vai só o texto */ }
-          try { await navigator.share(envio); return; } catch (e) { if (e.name === 'AbortError') return; }
+          try {
+            await navigator.share(envio);
+            contar(envio.files ? 'enviou-imagem-menu' : 'enviou-texto-menu');
+            return;
+          } catch (e) { if (e.name === 'AbortError') return; }
         }
         redes.hidden = !redes.hidden;
         botao.setAttribute('aria-expanded', String(!redes.hidden));

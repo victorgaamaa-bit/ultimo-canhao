@@ -533,7 +533,7 @@
       texto: 'Valentim anuncia pelos alto-falantes: ao amanhecer, na Trompa, uma bolsa com aquilo de que cada competidor mais precisa.',
       opcoes: [
         { r: 'Chegar de madrugada e esperar nas sombras', d: 'Furtividade', f: (f) => { if (f.teste('furtividade', 6, discricao(f.s))) { receberBolsa(f); return 'Você agarra a bolsa no instante em que a mesa sobe e desaparece antes que alguém se mova.'; } f.ferir(45, 'Outra pessoa teve a mesma ideia, e chegou antes.'); if (!f.s.fim) receberBolsa(f); return 'Alguém também dormiu ali. Você foge com a bolsa e um corte fundo.'; } },
-        { r: 'Entrar de frente, lutando', d: 'Força', f: (f) => { if (f.teste('forca', f.tem('lança') ? 6 : 8)) { receberBolsa(f); f.baixa(); f.pat(15); return 'Você derruba quem tenta impedir e sai andando com a bolsa.'; } f.morrer('O banquete era a armadilha, e você entrou pela porta da frente.'); return `${rivalFinal(f.s)} esperava exatamente isso.`; } },
+        { r: 'Entrar de frente, lutando', d: 'Força', f: (f) => { if (f.teste('forca', f.tem('lança') ? 6 : 8)) { receberBolsa(f); f.baixa(); f.pat(15); return 'Você derruba quem tenta impedir e sai andando com a bolsa.'; } return falharDeFrente(f, 'O banquete era a armadilha, e você entrou pela porta da frente.', `${rivalFinal(f.s)} esperava exatamente isso.`); } },
         { r: 'Não ir', d: 'Os outros ficam mais fortes', f: (f) => { f.baixa(2); f.s.flags.rivalForte = true; f.pat(-8); return 'Dois canhões. Quem sobreviveu voltou mais bem equipado do que você.'; } },
       ],
     },
@@ -902,6 +902,14 @@
     return texto;
   }
 
+  // Falhar no ataque de frente ao banquete: quem é forte sai muito ferido (e morre se já chegou
+  // machucado); quem é fraco morre na hora.
+  const FORCA_PARA_ESCAPAR = 7;
+  function falharDeFrente(f, causa, texto) {
+    if (f.s.attrs.forca < FORCA_PARA_ESCAPAR) { f.morrer(causa); return texto; }
+    f.ferir(60, causa);
+    return `${texto} Você foge de mãos vazias, com um corte fundo.`;
+  }
   function receberBolsa(f) {
     f.curar(35); f.agua(60); f.comida(60); f.item('remédio'); f.item('lança');
   }
@@ -1424,7 +1432,7 @@
       }),
       op(r1, d1, (f) => {
         if (f.teste('forca', f.tem('lança') ? 6 : 8)) { receberBolsa(f); f.baixa(); f.pat(15); return ok1; }
-        f.morrer(causa1); return falha1;
+        return falharDeFrente(f, causa1, falha1);
       }),
       op(r2, d2, (f) => { f.baixa(2); f.s.flags.rivalForte = true; f.pat(-8); return ficou; }),
     ];

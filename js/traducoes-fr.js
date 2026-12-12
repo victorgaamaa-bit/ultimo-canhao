@@ -8256,6 +8256,11 @@
     ["madeira","bois"],
     ["tecidos","textiles"],
     ["rebanhos","élevage"],
+    ["Você foge de mãos vazias, com um corte fundo.","Tu fuis les mains vides, avec une entaille profonde."],
+    ["Sai dali sem nada e com a carne aberta.","Tu sors de là sans rien, la chair ouverte."],
+    ["O prêmio fica para trás, e o sangue vai com você.","Le butin reste derrière, et le sang te suit."],
+    ["Dá para fugir, mas sem nada e com um talho feio.","Tu peux encore fuir, mais sans rien et avec une vilaine balafre."],
+    ["Você se arrasta para longe, com um ferimento sério e sem o que foi buscar.","Tu te traînes au loin, avec une blessure sérieuse et sans ce que tu venais chercher."],
   ];
   if (typeof module !== 'undefined') module.exports = T;
   else raiz.TraducoesFr = T;
