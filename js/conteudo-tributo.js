@@ -406,7 +406,7 @@
       opcoes: [
         { r: (s) => arena(s).centro[0], d: 'O maior prêmio e o maior perigo', f: (f) => {
           const bonus = f.s.flags.arrancada ? 0.15 : -0.1;
-          f.baixa(8);
+          banhoDeSangue(f);
           if (f.teste(arena(f.s).corrida, 6, bonus)) { f.item('faca'); f.item('mochila'); f.item('lança'); f.pat(12); f.marcar('Tomou armas na Trompa', true); return `${arena(f.s).centro[1]} A Cidadela delira.`; }
           if (f.teste('forca', 6)) { f.item('faca'); f.ferir(35, 'Sangrou até o fim na boca da Trompa.'); f.pat(8); return 'Um corpo te derruba. Você escapa com uma faca e um corte fundo nas costelas.'; }
           f.marcar('Correu para o centro da Trompa sem estar pronto', false);
@@ -414,11 +414,11 @@
           return 'Você se abaixa para pegar a mochila. A sombra chega antes.';
         } },
         { r: (s) => arena(s).meio[0], d: 'Meio-termo', f: (f) => {
-          f.baixa(8);
+          banhoDeSangue(f);
           if (f.teste('agilidade', 4, f.s.flags.arrancada ? 0.15 : 0)) { f.item('mochila'); f.item('faca'); return arena(f.s).meio[1]; }
           f.item('mochila'); f.ferir(25, 'Não resistiu ao ferimento.'); return 'Você puxa a mochila, mas uma faca de arremesso rasga seu ombro na fuga.';
         } },
-        { r: (s) => arena(s).fuga[0], d: 'Salvar a pele, de mãos vazias', f: (f) => { f.baixa(8); f.pat(-6); return `${arena(f.s).fuga[1]} Nos camarotes, alguém muda a aposta para outro competidor.`; } },
+        { r: (s) => arena(s).fuga[0], d: 'Salvar a pele, de mãos vazias', f: (f) => { banhoDeSangue(f); f.pat(-6); return `${arena(f.s).fuga[1]} Nos camarotes, alguém muda a aposta para outro competidor.`; } },
       ],
     },
 
@@ -901,6 +901,9 @@
     }
     return texto;
   }
+
+  // Quantos caem no gongo muda de uma edição para outra: de 7 a 12.
+  const banhoDeSangue = (f) => f.baixa(f.um([7, 8, 9, 10, 11, 12]));
 
   // Falhar no ataque de frente ao banquete: quem é forte sai muito ferido (e morre se já chegou
   // machucado); quem é fraco morre na hora.
