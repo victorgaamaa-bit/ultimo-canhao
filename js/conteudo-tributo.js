@@ -577,7 +577,7 @@
       titulo: 'Passos',
       texto: 'Um galho quebra a poucos metros. Alguém procura no escuro.',
       opcoes: [
-        { r: 'Não respirar', d: 'Furtividade', f: (f) => { if (f.teste('furtividade', 5, discricao(f.s))) return `Os passos se afastam. Era ${rivalFinal(f.s)}.`; f.ferir(40, `${rivalFinal(f.s)} te encontrou no escuro.`); return 'A bota para ao lado da sua mão. Você escapa, mas não inteiro.'; } },
+        { r: 'Não respirar', d: 'Furtividade', f: (f) => { if (f.teste('furtividade', 5, discricao(f.s) + 0.55)) return `Os passos se afastam. Era ${rivalFinal(f.s)}.`; f.ferir(40, `${rivalFinal(f.s)} te encontrou no escuro.`); return 'A bota para ao lado da sua mão. Você escapa, mas não inteiro.'; } },
         { r: 'Atacar primeiro', d: 'Força e surpresa', f: (f) => { if (f.teste('forca', f.tem('faca') ? 5 : 8)) { f.baixa(); f.pat(8); f.comida(30); f.s.flags.matou = true; return `Um canhão. Não era ${rivalFinal(f.s)}, mas tinha comida.`; } f.ferir(55, 'Quem você atacou no escuro era mais forte.'); return 'Seu golpe pega no vazio.'; } },
         { r: 'Perguntar quem está aí', d: 'Talvez seja alguém conhecido', f: (f) => { if (f.s.flags.divida) { f.s.flags.divida = false; f.curar(25); f.comida(40); f.marcar('O curativo no garoto ferido voltou como ajuda', true); return `"Eu disse que não esquecia." O garoto do Setor ${dist(f.s, 9, 10)} deixa pão e ervas e vai embora.`; } f.ferir(45, 'Na arena, quem pergunta no escuro recebe uma lâmina como resposta.'); return 'A resposta é uma lâmina.'; } },
       ],
