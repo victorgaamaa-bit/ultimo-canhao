@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Último Canhão: jogo de sobrevivência e escolhas, grátis no navegador</title>
+  <!-- O endereço principal de cada idioma, para os buscadores não tratarem como cópias. -->
+  <script>
+    (function () {
+      var i = new URLSearchParams(location.search).get('idioma');
+      var l = document.createElement('link');
+      l.rel = 'canonical';
+      l.href = 'https://ultimocanhao.com.br/' + (i === 'en' || i === 'es' || i === 'fr' ? '?idioma=' + i : '');
+      document.head.appendChild(l);
+    })();
+  </script>
+  <link rel="alternate" hreflang="pt-BR" href="https://ultimocanhao.com.br/">
+  <link rel="alternate" hreflang="en" href="https://ultimocanhao.com.br/?idioma=en">
+  <link rel="alternate" hreflang="es" href="https://ultimocanhao.com.br/?idioma=es">
+  <link rel="alternate" hreflang="fr" href="https://ultimocanhao.com.br/?idioma=fr">
+  <link rel="alternate" hreflang="x-default" href="https://ultimocanhao.com.br/">
+  <meta name="claude:search" content="Jogo de escolhas e consequências em português: passe pela Chamada, pela preparação na Cidadela e pela arena. Gratuito, com personagens e textos originais.">
+  <!-- Prévia do link nas redes sociais: o endereço da imagem precisa ser completo. -->
+  <meta name="description" content="24 entram na arena, um sai. Quanto tempo você dura? Jogo de escolhas, de graça, no navegador.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ultimocanhao.com.br/">
+  <meta property="og:title" content="Último Canhão">
+  <meta property="og:description" content="24 entram na arena, um sai. Quanto tempo você dura? Jogo de escolhas, de graça, no navegador.">
+  <meta property="og:image" content="https://ultimocanhao.com.br/previa.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <main id="tela"></main>
+  <footer>Jogo independente e gratuito. Personagens e textos originais.</footer>
+  <div id="direitos"></div>
+  <script>
+    (function () {
+      var t = { pt: '© 2026 Último Canhão. Todos os direitos reservados.', en: '© 2026 Last Cannon. All rights reserved.', es: '© 2026 Último Cañón. Todos los derechos reservados.', fr: '© 2026 Dernier Canon. Tous droits réservés.' };
+      var i = new URLSearchParams(location.search).get('idioma');
+      try { i = i || localStorage.getItem('ultimocanhao.idioma'); } catch (e) {}
+      document.getElementById('direitos').textContent = t[i] || t.pt;
+    })();
+  </script>
+  <script src="js/jogo-1.js?v=b8e6f976"></script>
+  <!-- Cada tradução pesa bastante: só baixa a do idioma escolhido. -->
+  <script>
+    (function () {
+      var i = new URLSearchParams(location.search).get('idioma');
+      try { i = i || localStorage.getItem('ultimocanhao.idioma'); } catch (e) {}
+      // Primeira visita: o idioma do navegador. Robôs de busca ficam no português, que é o endereço principal.
+      if (!i && !/bot\b|crawl|spider|inspectiontool/i.test(navigator.userAgent)) {
+        var l = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'pt'])
+          .map(function (x) { return String(x).slice(0, 2).toLowerCase(); });
+        i = l.indexOf('pt') >= 0 ? 'pt' : l.filter(function (x) { return x === 'es' || x === 'fr' || x === 'en'; })[0] || 'en';
+      }
+      window.idiomaInicial = i;
+      var a = i === 'en' || i === 'es' ? 't-en' : i === 'fr' ? 't-fr' : '';
+      if (a) document.write('<script src="js/' + a + '.js"><\/script>');
+    })();
+  </script>
+  <script src="js/jogo-2.js?v=b8e6f976"></script>
+</body>
+</html>

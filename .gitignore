@@ -1,0 +1,21 @@
+# Só o jogo é publicado: tudo fica de fora, menos o que está liberado abaixo.
+/*
+!/.gitignore
+!/index.html
+!/previa.png
+!/previa-en.png
+!/previa-es.png
+!/en/
+!/es/
+!/fr/
+!/previa-fr.png
+!/CNAME
+!/LICENSE
+!/sitemap.xml
+!/estilo.css
+!/js/
+/js/*
+!/js/jogo-1.js
+!/js/jogo-2.js
+!/js/t-en.js
+!/js/t-fr.js

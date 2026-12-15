@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://ultimocanhao.com.br/</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ultimocanhao.com.br/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultimocanhao.com.br/?idioma=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultimocanhao.com.br/?idioma=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ultimocanhao.com.br/?idioma=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultimocanhao.com.br/"/>
+  </url>
+  <url>
+    <loc>https://ultimocanhao.com.br/?idioma=en</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ultimocanhao.com.br/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultimocanhao.com.br/?idioma=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultimocanhao.com.br/?idioma=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ultimocanhao.com.br/?idioma=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultimocanhao.com.br/"/>
+  </url>
+  <url>
+    <loc>https://ultimocanhao.com.br/?idioma=es</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ultimocanhao.com.br/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultimocanhao.com.br/?idioma=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultimocanhao.com.br/?idioma=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ultimocanhao.com.br/?idioma=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultimocanhao.com.br/"/>
+  </url>
+  <url>
+    <loc>https://ultimocanhao.com.br/?idioma=fr</loc>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://ultimocanhao.com.br/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ultimocanhao.com.br/?idioma=en"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ultimocanhao.com.br/?idioma=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://ultimocanhao.com.br/?idioma=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ultimocanhao.com.br/"/>
+  </url>
+</urlset>
